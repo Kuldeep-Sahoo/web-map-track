@@ -7,7 +7,13 @@ function Sale() {
     <div className="flex flex-col gap-6 max-w-350 mx-auto">
       <Billheader />
       <SalesTable />
-      <TotalBilling />
+      <TotalBilling
+        Total_Items="8"
+        Invoice_Value="123"
+        Discount="10%"
+        MRP_Value="12334"
+        Total_Qty="123"
+      />
     </div>
   );
 }
