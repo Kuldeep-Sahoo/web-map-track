@@ -1,3 +1,5 @@
+import PurchaseSummery from "./purchase-summery";
+import SaleSummery from "./sale-summery";
 
 const Page = ({ name }: { name: string }) => (
     <div className="flex flex-col gap-4">
@@ -15,8 +17,8 @@ export const Dashboard = () => <Page name="Dashboard" />;
 export const Purchase = () => <Page name="Purchase" />;
 export const DayBook = () => <Page name="Day Book" />;
 export const Modifications = () => <Page name="Modifications" />;
-export const SaleSummary = () => <Page name="Sale Summary" />;
-export const PurchaseSummary = () => <Page name="Purchase Summary" />;
+export const SaleSummary = () => <SaleSummery/>
+export const PurchaseSummary = () => <PurchaseSummery />;
 export const LedgerAccount = () => <Page name="Ledger Account" />;
 export const Status = () => <Page name="Status" />;
 export const BillTagging = () => <Page name="Bill Tagging" />;
