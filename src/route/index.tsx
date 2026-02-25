@@ -14,6 +14,7 @@ import {
   Reports,
 } from "../pages/PlaceholderPages";
 import Sale from "../pages/sale/index.tsx";
+import EditSale from "@/pages/modifications/sale-modification/index.tsx";
 const AppRoutes = () => {
   return (
     <Routes>
@@ -23,6 +24,7 @@ const AppRoutes = () => {
         <Route path="purchase" element={<Purchase />} />
         <Route path="day-book" element={<DayBook />} />
         <Route path="modifications" element={<Modifications />} />
+        <Route path="modifications/sale/edit" element={<EditSale />} />
         <Route path="sale-summary" element={<SaleSummary />} />
         <Route path="purchase-summary" element={<PurchaseSummary />} />
         <Route path="ledger-account" element={<LedgerAccount />} />
