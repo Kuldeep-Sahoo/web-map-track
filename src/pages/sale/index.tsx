@@ -106,9 +106,9 @@ function Sale() {
     rows.forEach((row) => {
       if (row.productName) {
         totalItems += 1;
-        totalQty += (row.qty || 0);
+        totalQty += row.qty || 0;
         // MRP Value calculation: Quantity * MRP (unit price from product data)
-        mrpValue += (row.qty * parseFloat(row.mrp) || 0);
+        mrpValue += row.qty * parseFloat(row.mrp) || 0;
         totalInvoice += parseFloat(row.amount) || 0;
       }
     });
