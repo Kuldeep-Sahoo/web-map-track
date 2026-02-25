@@ -2,7 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import Layout from "./Layout.tsx";
 import {
   Dashboard,
-  Purchase,
+  
   DayBook,
   Modifications,
   SaleSummary,
@@ -14,6 +14,7 @@ import {
   Reports,
 } from "../pages/PlaceholderPages";
 import Sale from "../pages/sale/index.tsx";
+import Purchase from "../pages/purchase/index.tsx"
 const AppRoutes = () => {
   return (
     <Routes>
