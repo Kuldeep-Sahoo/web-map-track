@@ -1,11 +1,6 @@
 import React from "react";
 import { format } from "date-fns";
-import {
-  Search,
-  Download,
-  ChevronDown,
-  CalendarDaysIcon,
-} from "lucide-react";
+import { Search, Download, ChevronDown, CalendarDaysIcon } from "lucide-react";
 
 import {
   Table,
@@ -229,10 +224,10 @@ const SaleSummery: React.FC = () => {
           </div>
 
           {/* 🔹 TABLE */}
-          <div className="rounded-md border overflow-x-auto">
+          <div className="">
             <Table>
               <TableHeader>
-                <TableRow className=" bg-[#00a8ad] hover:bg-[#00a8ad]">
+                <TableRow className="">
                   {[
                     "Date",
                     "Billing",
@@ -251,7 +246,7 @@ const SaleSummery: React.FC = () => {
                   ].map((header) => (
                     <TableHead
                       key={header}
-                      className="border  border-white text-white text-center font-semibold whitespace-nowrap"
+                      className=" "
                     >
                       {header}
                     </TableHead>
@@ -262,83 +257,63 @@ const SaleSummery: React.FC = () => {
               <TableBody>
                 {salesData.map((row, index) => (
                   <TableRow key={index}>
-                    <TableCell className="border text-center">
-                      {row.date}
-                    </TableCell>
-                    <TableCell className="border text-center">
-                      {row.billing}
-                    </TableCell>
-                    <TableCell className="border text-center">
+                    <TableCell className="text-center">{row.date}</TableCell>
+                    <TableCell className="text-center">{row.billing}</TableCell>
+                    <TableCell className="text-center">
                       {row.cashSales.toFixed(2)}
                     </TableCell>
-                    <TableCell className="border text-center">
-                      {row.cashSR}
-                    </TableCell>
-                    <TableCell className="border text-center">
+                    <TableCell className="text-center">{row.cashSR}</TableCell>
+                    <TableCell className="text-center">
                       {row.cashTotal.toFixed(2)}
                     </TableCell>
-                    <TableCell className="border text-center">
+                    <TableCell className="text-center">
                       {row.creditSales.toFixed(2)}
                     </TableCell>
-                    <TableCell className="border text-center">
+                    <TableCell className="text-center">
                       {row.creditSR}
                     </TableCell>
-                    <TableCell className="border text-center">
+                    <TableCell className="text-center">
                       {row.creditTotal.toFixed(2)}
                     </TableCell>
-                    <TableCell className="border text-center font-medium">
+                    <TableCell className="text-center font-medium">
                       {row.total.toFixed(2)}
                     </TableCell>
-                    <TableCell className="border text-center">
-                      {row.items}
-                    </TableCell>
-                    <TableCell className="border text-center">
+                    <TableCell className="text-center">{row.items}</TableCell>
+                    <TableCell className="text-center">
                       {row.avgItems}
                     </TableCell>
-                    <TableCell className="border text-center">
-                      {row.qty}
-                    </TableCell>
-                    <TableCell className="border text-center">
-                      {row.avgQty}
-                    </TableCell>
-                    <TableCell className="border text-center">
-                      {row.bills}
-                    </TableCell>
+                    <TableCell className="text-center">{row.qty}</TableCell>
+                    <TableCell className="text-center">{row.avgQty}</TableCell>
+                    <TableCell className="text-center">{row.bills}</TableCell>
                   </TableRow>
                 ))}
 
                 {/* TOTAL ROW */}
                 <TableRow className="bg-muted font-semibold">
-                  <TableCell className="border text-red-500">Total</TableCell>
+                  <TableCell className="text-red-500">Total</TableCell>
                   <TableCell />
-                  <TableCell className="border text-center">
+                  <TableCell className="text-center">
                     {totals.cashSales.toFixed(2)}
                   </TableCell>
                   <TableCell />
-                  <TableCell className="border text-center">
+                  <TableCell className="text-center">
                     {totals.cashTotal.toFixed(2)}
                   </TableCell>
-                  <TableCell className="border text-center">
+                  <TableCell className="text-center">
                     {totals.creditSales.toFixed(2)}
                   </TableCell>
                   <TableCell />
-                  <TableCell className="border text-center">
+                  <TableCell className="text-center">
                     {totals.creditTotal.toFixed(2)}
                   </TableCell>
-                  <TableCell className="border text-center">
+                  <TableCell className="text-center">
                     {totals.total.toFixed(2)}
                   </TableCell>
-                  <TableCell className="border text-center">
-                    {totals.items}
-                  </TableCell>
-                  <TableCell className="border text-center">2</TableCell>
-                  <TableCell className="border text-center">
-                    {totals.qty}
-                  </TableCell>
-                  <TableCell className="border text-center">10</TableCell>
-                  <TableCell className="border text-center">
-                    {totals.bills}
-                  </TableCell>
+                  <TableCell className="text-center">{totals.items}</TableCell>
+                  <TableCell className="text-center">2</TableCell>
+                  <TableCell className="text-center">{totals.qty}</TableCell>
+                  <TableCell className="text-center">10</TableCell>
+                  <TableCell className="text-center">{totals.bills}</TableCell>
                 </TableRow>
               </TableBody>
             </Table>
