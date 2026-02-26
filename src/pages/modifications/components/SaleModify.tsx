@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Edit } from "lucide-react";
+import { Edit, Trash2, Plus, Minus, CalendarIcon } from "lucide-react";
 import {
   Table,
   TableHeader,
@@ -7,8 +7,17 @@ import {
   TableHead,
   TableRow,
   TableCell,
-} from "@/components/ui/table";
-import { useNavigate } from "react-router-dom";
+} from "@/components/ui/CustomTable";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Calendar } from "@/components/ui/calendar";
 
 /* ================= TYPES ================= */
 
@@ -16,244 +25,373 @@ type BillType = "Cash" | "Credit";
 
 interface SaleRow {
   id: number;
-  date: string; // yyyy-mm-dd
+  date: string;
   bill: string;
   mobile: string;
   name: string;
   payType: BillType;
   billValue: number;
-  modified: string;
-  modifiedBy: string;
+}
+
+interface ProductRow {
+  id: number;
+  product: string;
+  image: string;
+  pack: string;
+  rate: number;
+  qty: number;
+  mrp: number;
+  discount: number;
 }
 
 /* ================= DUMMY DATA ================= */
 
-const dummyData: SaleRow[] = [
+const dummySales: SaleRow[] = [
   {
     id: 1,
-    date: "2024-12-10",
+    date: "10-12-2024",
     bill: "A012972",
-    mobile: "9438453565",
+    mobile: "5865546575",
     name: "S.Mohanty",
     payType: "Cash",
-    billValue: 51,
-    modified: "1",
-    modifiedBy: "Admin",
+    billValue: 1200,
   },
   {
     id: 2,
-    date: "2024-12-11",
-    bill: "A012973",
-    mobile: "9438453565",
-    name: "Kuldeep",
+    date: "10-12-2024",
+    bill: "A012972",
+    mobile: "5865546575",
+    name: "S.Mohanty",
     payType: "Cash",
-    billValue: 51,
-    modified: "1",
-    modifiedBy: "User1",
+    billValue: 1200,
+  },
+];
+
+const dummyProducts: ProductRow[] = [
+  {
+    id: 1,
+    product: "TELMISARTAN AVM TAB",
+    image:
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXnJAbhL9nlViJJTfngOT2DCfU0HGibfJn3A&s",
+    pack: "10's",
+    rate: 50,
+    qty: 2,
+    mrp: 100,
+    discount: 10,
   },
   {
-    id: 3,
-    date: "2024-12-12",
-    bill: "A012974",
-    mobile: "9999999999",
-    name: "R.Panda",
-    payType: "Credit",
-    billValue: 120,
-    modified: "2",
-    modifiedBy: "User2",
-  },
-  {
-    id: 4,
-    date: "2024-12-14",
-    bill: "A012975",
-    mobile: "8888888888",
-    name: "A.Sahoo",
-    payType: "Cash",
-    billValue: 75,
-    modified: "-",
-    modifiedBy: "Admin",
+    id: 2,
+    product: "DOLOPAR 650",
+    image:
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXnJAbhL9nlViJJTfngOT2DCfU0HGibfJn3A&s",
+    pack: "10's",
+    rate: 40,
+    qty: 1,
+    mrp: 40,
+    discount: 0,
   },
 ];
 
 /* ================= COMPONENT ================= */
 
 const SaleModify = () => {
-  /* -------- Filter States -------- */
+  const [selectedSale, setSelectedSale] = useState<SaleRow | null>(null);
+  const [products, setProducts] = useState<ProductRow[]>(dummyProducts);
+
+  /* -------- FILTER STATES -------- */
 
   const [billNo, setBillNo] = useState("");
-  const [fromDate, setFromDate] = useState("2024-12-10");
-  const [toDate, setToDate] = useState("2024-12-14");
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
-  const [billType, setBillType] = useState<"All" | BillType>("All");
-
-  const navigate = useNavigate();
-
-  /* -------- Filtering Logic -------- */
 
   const filteredData = useMemo(() => {
-    return dummyData.filter((row) => {
-      const matchesBill =
-        billNo === "" || row.bill.toLowerCase().includes(billNo.toLowerCase());
-
-      const matchesName =
-        name === "" || row.name.toLowerCase().includes(name.toLowerCase());
-
-      const matchesMobile = mobile === "" || row.mobile.includes(mobile);
-
-      const matchesType = billType === "All" || row.payType === billType;
-
-      const matchesDate = row.date >= fromDate && row.date <= toDate;
-
+    return dummySales.filter((row) => {
       return (
-        matchesBill &&
-        matchesName &&
-        matchesMobile &&
-        matchesType &&
-        matchesDate
+        (billNo === "" || row.bill.includes(billNo)) &&
+        (name === "" || row.name.includes(name)) &&
+        (mobile === "" || row.mobile.includes(mobile))
       );
     });
-  }, [billNo, name, mobile, billType, fromDate, toDate]);
+  }, [billNo, name, mobile]);
+
+  /* ================= PRODUCT HANDLERS ================= */
+
+  const updateProduct = (
+    id: number,
+    field: keyof ProductRow,
+    value: number,
+  ) => {
+    setProducts((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, [field]: value } : p)),
+    );
+  };
+
+  const deleteProduct = (id: number) => {
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  const calculateAmount = (p: ProductRow) => {
+    const total = p.rate * p.qty;
+    const discountAmt = (total * p.discount) / 100;
+    return total - discountAmt;
+  };
+
+  const totalItems = products.length;
+  const totalQty = products.reduce((a, b) => a + b.qty, 0);
+  const totalMrp = products.reduce((a, b) => a + b.rate * b.qty, 0);
+  const totalDiscount = products.reduce(
+    (a, b) => a + (b.rate * b.qty * b.discount) / 100,
+    0,
+  );
+  const invoiceValue = totalMrp - totalDiscount;
+
+  /* ================= RETURN ================= */
 
   return (
     <div className="space-y-6">
-      {/* 🔹 Filter Section */}
-      <div className="p-4 rounded-xl border">
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-          {/* Bill No */}
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-[#00a8ad]">
-              Bill No :
-            </label>
-            <input
-              value={billNo}
-              onChange={(e) => setBillNo(e.target.value)}
-              className="border rounded-md px-3 py-2 bg-white"
-            />
-          </div>
+      {/* ================= FILTER (ALWAYS VISIBLE) ================= */}
+      <div className="p-4 rounded-xl border bg-white grid grid-cols-3 gap-6">
+        <div className="flex gap-4 justify-between items-center">
+          <label className="text-sm min-w-fit text-[#00a8ad] font-bold">
+            Bill No :
+          </label>
+          <Input
+            value={billNo}
+            onChange={(e) => setBillNo(e.target.value)}
+            className="border w-full px-3 py-2 rounded-md"
+          />
+        </div>
 
-          {/* Date Range */}
-          {/* <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-[#00a8ad]">
-              Date Range :
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                type="date"
-                value={fromDate}
-                onChange={(e) => setFromDate(e.target.value)}
-                className="border rounded-md px-3 py-2 bg-white"
+        <div className="flex gap-4 justify-between items-center">
+          <label className="text-sm min-w-fit text-[#00a8ad] font-bold">
+            P.Name :
+          </label>
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="border w-full px-3 py-2 rounded-md"
+          />
+        </div>
+        <div className="flex items-center gap-4">
+          <Label className="text-[#00B4A5] font-bold text-sm min-w-20">
+            Date Range:
+          </Label>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant={"outline"}
+                className={cn(
+                  "flex-1 justify-between text-left font-medium h-10 bg-white border-gray-200 rounded-lg focus-visible:ring-[#00B4A5] hover:bg-white text-gray-700",
+                )}
+              >
+                <CalendarIcon className="h-5 w-5 text-[#00B4A5]" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                mode="single"
+                // selected={date}
+                // onSelect={setDate}
+                initialFocus
               />
-              <span>To</span>
-              <input
-                type="date"
-                value={toDate}
-                onChange={(e) => setToDate(e.target.value)}
-                className="border rounded-md px-3 py-2 bg-white"
+            </PopoverContent>
+          </Popover>
+          <div>To: </div>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant={"outline"}
+                className={cn(
+                  "flex-1 justify-between text-left font-medium h-10 bg-white border-gray-200 rounded-lg focus-visible:ring-[#00B4A5] hover:bg-white text-gray-700",
+                )}
+              >
+                <CalendarIcon className="h-5 w-5 text-[#00B4A5]" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                mode="single"
+                // selected={date}
+                // onSelect={setDate}
+                initialFocus
               />
-            </div>
-          </div> */}
+            </PopoverContent>
+          </Popover>
+        </div>
 
-          {/* P.Name */}
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-[#00a8ad]">
-              P.Name :
-            </label>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="border rounded-md px-3 py-2 bg-white"
-            />
-          </div>
-
-          {/* Filter (dummy only UI) */}
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-[#00a8ad]">
-              Filter :
-            </label>
-            <select className="border rounded-md px-3 py-2 bg-white">
-              <option>All Ledger</option>
-            </select>
-          </div>
-
-          {/* Mobile No */}
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-[#00a8ad]">
-              P.Mobile No :
-            </label>
-            <input
-              value={mobile}
-              onChange={(e) => setMobile(e.target.value)}
-              className="border rounded-md px-3 py-2 bg-white"
-            />
-          </div>
-
-          {/* Bill Type */}
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-[#00a8ad]">
-              Bill Type :
-            </label>
-            <select
-              value={billType}
-              onChange={(e) => setBillType(e.target.value as "All" | BillType)}
-              className="border rounded-md px-3 py-2 bg-white"
-            >
-              <option value="All">All</option>
-              <option value="Cash">Cash</option>
-              <option value="Credit">Credit</option>
-            </select>
-          </div>
+        <div className="flex gap-4 justify-between items-center">
+          <label className="text-sm min-w-fit text-[#00a8ad] font-bold">
+            P.Mobile No :
+          </label>
+          <Input
+            value={mobile}
+            onChange={(e) => setMobile(e.target.value)}
+            className="border w-full px-3 py-2 rounded-md"
+          />
         </div>
       </div>
 
-      {/* 🔹 Table Section */}
-      <div className="bg-white p-4 rounded-xl border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Bill</TableHead>
-              <TableHead>P.Mobile No.</TableHead>
-              <TableHead>P.Name</TableHead>
-              <TableHead>Pay Type</TableHead>
-              <TableHead>Bill Value</TableHead>
-              <TableHead>Modified</TableHead>
-              <TableHead>Modified By</TableHead>
-              <TableHead>Actions</TableHead>
-            </TableRow>
-          </TableHeader>
+      {!selectedSale ? (
+        /* ================= BILL LIST ================= */
+        <div className="">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Date</TableHead>
+                <TableHead>Bill</TableHead>
+                <TableHead>Mobile</TableHead>
+                <TableHead>Name</TableHead>
+                <TableHead>Bill Value</TableHead>
+                <TableHead>Action</TableHead>
+              </TableRow>
+            </TableHeader>
 
-          <TableBody>
-            {filteredData.length > 0 ? (
-              filteredData.map((row) => (
+            <TableBody>
+              {filteredData.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell>{row.date}</TableCell>
-                  <TableCell className="">{row.bill}</TableCell>
+                  <TableCell>{row.bill}</TableCell>
                   <TableCell>{row.mobile}</TableCell>
                   <TableCell>{row.name}</TableCell>
-                  <TableCell>{row.payType}</TableCell>
-                  <TableCell>{row.billValue.toFixed(2)}</TableCell>
-                  <TableCell>{row.modified}</TableCell>
-                  <TableCell>{row.modifiedBy}</TableCell>
-                  <TableCell
-                    onClick={() =>
-                      navigate(`/modifications/sale/edit?id=${row.id}`)
-                    }
-                  >
-                    <Edit className="h-4 w-4 text-green-600 cursor-pointer" />
+                  <TableCell>{row.billValue}</TableCell>
+                  <TableCell>
+                    <Edit
+                      className="h-4 w-4 text-green-600 cursor-pointer"
+                      onClick={() => setSelectedSale(row)}
+                    />
                   </TableCell>
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={9} className="text-center py-6">
-                  No Data Found
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      ) : (
+        /* ================= EDIT MODE ================= */
+        <div className="space-y-6">
+          {/* PRODUCT TABLE */}
+          <div className="bg-white p-4 rounded-xl border">
+            <h3 className="text-[#00a8ad] font-semibold mb-4">
+              Sales History ({products.length})
+            </h3>
+
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead></TableHead>
+                  <TableHead>Product</TableHead>
+                  <TableHead>Pack</TableHead>
+                  <TableHead>Rate</TableHead>
+                  <TableHead>Qty</TableHead>
+                  <TableHead>MRP</TableHead>
+                  <TableHead>Dis%</TableHead>
+                  <TableHead>Amount</TableHead>
+                </TableRow>
+              </TableHeader>
+
+              <TableBody>
+                {products.map((p) => (
+                  <TableRow key={p.id}>
+                    <TableCell>
+                      <Trash2
+                        className="h-4 w-4 text-red-500 cursor-pointer"
+                        onClick={() => deleteProduct(p.id)}
+                      />
+                    </TableCell>
+
+                    <TableCell className="flex items-center gap-2">
+                      <img
+                        src={p.image}
+                        className="w-10 h-10 object-cover rounded"
+                      />
+                      {p.product}
+                    </TableCell>
+
+                    <TableCell>{p.pack}</TableCell>
+
+                    <TableCell>
+                      <input
+                        type="number"
+                        value={p.rate}
+                        onChange={(e) =>
+                          updateProduct(p.id, "rate", +e.target.value)
+                        }
+                        className="w-20 border px-2 py-1 rounded"
+                      />
+                    </TableCell>
+
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Minus
+                          className="h-4 w-4 cursor-pointer"
+                          onClick={() =>
+                            updateProduct(p.id, "qty", Math.max(1, p.qty - 1))
+                          }
+                        />
+                        {p.qty}
+                        <Plus
+                          className="h-4 w-4 cursor-pointer"
+                          onClick={() => updateProduct(p.id, "qty", p.qty + 1)}
+                        />
+                      </div>
+                    </TableCell>
+
+                    <TableCell>{p.mrp}</TableCell>
+
+                    <TableCell>
+                      <input
+                        type="number"
+                        value={p.discount}
+                        onChange={(e) =>
+                          updateProduct(p.id, "discount", +e.target.value)
+                        }
+                        className="w-16 border px-2 py-1 rounded"
+                      />
+                    </TableCell>
+
+                    <TableCell>{calculateAmount(p).toFixed(2)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+
+          {/* TOTAL BILLING */}
+          <div className="bg-white p-4 rounded-xl border  items-center flex justify-between">
+            <div className="flex justify-between items-center gap-6">
+              <p className="text-red-400 font-semibold text-2xl">
+                TOTAL BILLING
+              </p>
+              <div className="flex flex-col justify-center items-center mx-7">
+                <p>Total Items: </p>
+                <p className="font-bold">{totalItems}</p>
+              </div>
+              <div className="flex flex-col justify-center items-center mx-7">
+                <p>Total Qty:</p>
+                <p className="font-bold"> {totalQty}</p>
+              </div>
+              <div className="flex flex-col justify-center items-center mx-7">
+                <p>M.R.P Value: </p>
+                <p className="font-bold">{totalMrp.toFixed(2)}</p>
+              </div>
+              <div className="flex flex-col justify-center items-center mx-7">
+                <p>Discount: </p>
+                <p className="font-bold">{totalDiscount.toFixed(2)}</p>
+              </div>
+              <div className="flex flex-col justify-center items-center mx-7">
+                <p>Invoice Value:</p>
+                <p className="font-bold">{invoiceValue.toFixed(2)}</p>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setSelectedSale(null)}
+              className="bg-[#00a8ad] text-white px-6 py-2 rounded-lg w-fit"
+            >
+              Update
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
