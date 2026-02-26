@@ -65,10 +65,27 @@ export interface DynamicListTableProps<T> {
 }
 export interface SalesData {
   date: string;
-  billing: string;
   cashSales: number;
   cashSR: number;
   cashTotal: number;
+  creditSales: number;
+  creditSR: number;
+  creditTotal: number;
   total: number;
-  // ... add other fields
+  items: number;
+  avgItems: number;
+  qty: number;
+  avgQty: number;
+  bills: number;
+}
+
+export interface PurchaseData {
+  date: string;
+  cashPurchase: number;
+  cashPR: number; // Purchase Return
+  cashTotal: number;
+  creditPurchase: number;
+  creditPR: number; // Purchase Return
+  creditTotal: number;
+  totalPurchase: number;
 }

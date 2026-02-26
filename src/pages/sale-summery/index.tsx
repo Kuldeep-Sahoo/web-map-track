@@ -2,14 +2,6 @@ import React from "react";
 import { format } from "date-fns";
 import { Search, Download, ChevronDown, CalendarDaysIcon } from "lucide-react";
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/CustomTable";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -26,64 +18,196 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { salesData } from "@/mockdata";
-import ListTable from "@/components/DynamicListTable";
 import DynamicListTable from "@/components/DynamicListTable";
 import type { Column, SalesData } from "@/types/type";
+
+const formatCurrency = (val: number) => val.toFixed(2);
+const sumField = (data: SalesData[], key: keyof SalesData) =>
+  data.reduce((sum, row) => sum + (row[key] as number), 0).toFixed(2);
 const columns: Column<SalesData>[] = [
   { header: "Date", accessor: "date" },
   {
     header: "Cash Sales",
     accessor: "cashSales",
-    cell: (val: number) => val.toFixed(2),
-    footer: (data) =>
-      data.reduce((sum, row) => sum + row.cashSales, 0).toFixed(2),
+    cell: formatCurrency,
+    footer: (data) => sumField(data, "cashSales"),
+  },
+  {
+    header: "Cash S.R",
+    accessor: "cashSR",
+    cell: formatCurrency,
+    footer: (data) => sumField(data, "cashSR"),
+  },
+  {
+    header: "Cash Total",
+    accessor: "cashTotal",
+    cell: formatCurrency,
+    footer: (data) => sumField(data, "cashTotal"),
+  },
+  {
+    header: "Credit Sales",
+    accessor: "creditSales",
+    cell: formatCurrency,
+    footer: (data) => sumField(data, "creditSales"),
+  },
+  {
+    header: "Credit S.R",
+    accessor: "creditSR",
+    cell: formatCurrency,
+    footer: (data) => sumField(data, "creditSR"),
+  },
+  {
+    header: "Credit Total",
+    accessor: "creditTotal",
+    cell: formatCurrency,
+    footer: (data) => sumField(data, "creditTotal"),
   },
   {
     header: "Total",
     accessor: "total",
-    cell: (val: number) => (
+    cell: (val) => (
       <span className="font-bold text-blue-600">{val.toFixed(2)}</span>
     ),
-    footer: (data) => data.reduce((sum, row) => sum + row.total, 0).toFixed(2),
+    footer: (data) => (
+      <span className="font-bold text-blue-600">{sumField(data, "total")}</span>
+    ),
+  },
+  {
+    header: "Items",
+    accessor: "items",
+    footer: (data) => data.reduce((sum, row) => sum + row.items, 0),
+  },
+  { header: "Avg Items", accessor: "avgItems", cell: (val) => val.toFixed(2) },
+  {
+    header: "Qty",
+    accessor: "qty",
+    footer: (data) => data.reduce((sum, row) => sum + row.qty, 0),
+  },
+  { header: "Avg Qty", accessor: "avgQty", cell: (val) => val.toFixed(2) },
+  {
+    header: "Bills",
+    accessor: "bills",
+    footer: (data) => data.reduce((sum, row) => sum + row.bills, 0),
   },
 ];
 const SaleSummery: React.FC = () => {
   const [fromDate, setFromDate] = React.useState<Date | undefined>(new Date());
   const [toDate, setToDate] = React.useState<Date | undefined>(new Date());
 
-  const totals = salesData.reduce(
-    (acc, row) => {
-      acc.cashSales += row.cashSales;
-      acc.cashTotal += row.cashTotal;
-      acc.creditSales += row.creditSales;
-      acc.creditTotal += row.creditTotal;
-      acc.total += row.total;
-      acc.items += row.items;
-      acc.qty += row.qty;
-      acc.bills += row.bills;
-      return acc;
-    },
-    {
-      cashSales: 0,
-      cashTotal: 0,
-      creditSales: 0,
-      creditTotal: 0,
-      total: 0,
-      items: 0,
-      qty: 0,
-      bills: 0,
-    },
-  );
+  // const totals = salesData.reduce(
+  //   (acc, row) => {
+  //     acc.cashSales += row.cashSales;
+  //     acc.cashTotal += row.cashTotal;
+  //     acc.creditSales += row.creditSales;
+  //     acc.creditTotal += row.creditTotal;
+  //     acc.total += row.total;
+  //     acc.items += row.items;
+  //     acc.qty += row.qty;
+  //     acc.bills += row.bills;
+  //     return acc;
+  //   },
+  //   {
+  //     cashSales: 0,
+  //     cashTotal: 0,
+  //     creditSales: 0,
+  //     creditTotal: 0,
+  //     total: 0,
+  //     items: 0,
+  //     qty: 0,
+  //     bills: 0,
+  //   },
+  // );
 
   const data: SalesData[] = [
     {
-      date: "2023-10-01",
-      billing: "B123",
+      date: "01-10-2023",
       cashSales: 500.5,
-      cashSR: 0,
+      cashSR: 0.0,
       cashTotal: 500.5,
-      total: 500.5,
+      creditSales: 200.0,
+      creditSR: 10.0,
+      creditTotal: 190.0,
+      total: 690.5,
+      items: 5,
+      avgItems: 2.5,
+      qty: 10,
+      avgQty: 5.0,
+      bills: 2,
+    },
+    {
+      date: "02-10-2023",
+      cashSales: 1250.75,
+      cashSR: 50.0,
+      cashTotal: 1200.75,
+      creditSales: 450.0,
+      creditSR: 0.0,
+      creditTotal: 450.0,
+      total: 1650.75,
+      items: 12,
+      avgItems: 3.0,
+      qty: 24,
+      avgQty: 6.0,
+      bills: 4,
+    },
+    {
+      date: "03-10-2023",
+      cashSales: 890.0,
+      cashSR: 15.25,
+      cashTotal: 874.75,
+      creditSales: 0.0,
+      creditSR: 0.0,
+      creditTotal: 0.0,
+      total: 874.75,
+      items: 8,
+      avgItems: 2.67,
+      qty: 15,
+      avgQty: 5.0,
+      bills: 3,
+    },
+    {
+      date: "04-10-2023",
+      cashSales: 2100.0,
+      cashSR: 0.0,
+      cashTotal: 2100.0,
+      creditSales: 1100.5,
+      creditSR: 100.5,
+      creditTotal: 1000.0,
+      total: 3100.0,
+      items: 20,
+      avgItems: 4.0,
+      qty: 45,
+      avgQty: 9.0,
+      bills: 5,
+    },
+    {
+      date: "05-10-2023",
+      cashSales: 420.25,
+      cashSR: 20.25,
+      cashTotal: 400.0,
+      creditSales: 350.0,
+      creditSR: 50.0,
+      creditTotal: 300.0,
+      total: 700.0,
+      items: 4,
+      avgItems: 2.0,
+      qty: 8,
+      avgQty: 4.0,
+      bills: 2,
+    },
+    {
+      date: "06-10-2023",
+      cashSales: 1575.6,
+      cashSR: 0.0,
+      cashTotal: 1575.6,
+      creditSales: 600.4,
+      creditSR: 0.0,
+      creditTotal: 600.4,
+      total: 2176.0,
+      items: 15,
+      avgItems: 3.75,
+      qty: 30,
+      avgQty: 7.5,
+      bills: 4,
     },
   ];
 
@@ -173,118 +297,7 @@ const SaleSummery: React.FC = () => {
 
           {/* 🔹 TABLE */}
           <div className="rounded-md border overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow className=" bg-[#00a8ad] hover:bg-[#00a8ad]">
-                  {[
-                    "Date",
-                    "Billing",
-                    "Cash Sales",
-                    "Cash S/R",
-                    "Cash Total",
-                    "Credit Sales",
-                    "Credit S/R",
-                    "Credit Total",
-                    "Total",
-                    "Items",
-                    "Avg",
-                    "Qty.",
-                    "Avg",
-                    "Bills",
-                  ].map((header) => (
-                    <TableHead
-                      key={header}
-                      className="border  border-white text-white text-center font-semibold whitespace-nowrap"
-                    >
-                      {header}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-
-              <TableBody>
-                {salesData.map((row, index) => (
-                  <TableRow key={index}>
-                    <TableCell className="border text-center">
-                      {row.date}
-                    </TableCell>
-                    <TableCell className="border text-center">
-                      {row.billing}
-                    </TableCell>
-                    <TableCell className="border text-center">
-                      {row.cashSales.toFixed(2)}
-                    </TableCell>
-                    <TableCell className="border text-center">
-                      {row.cashSR}
-                    </TableCell>
-                    <TableCell className="border text-center">
-                      {row.cashTotal.toFixed(2)}
-                    </TableCell>
-                    <TableCell className="border text-center">
-                      {row.creditSales.toFixed(2)}
-                    </TableCell>
-                    <TableCell className="border text-center">
-                      {row.creditSR}
-                    </TableCell>
-                    <TableCell className="border text-center">
-                      {row.creditTotal.toFixed(2)}
-                    </TableCell>
-                    <TableCell className="border text-center font-medium">
-                      {row.total.toFixed(2)}
-                    </TableCell>
-                    <TableCell className="border text-center">
-                      {row.items}
-                    </TableCell>
-                    <TableCell className="border text-center">
-                      {row.avgItems}
-                    </TableCell>
-                    <TableCell className="border text-center">
-                      {row.qty}
-                    </TableCell>
-                    <TableCell className="border text-center">
-                      {row.avgQty}
-                    </TableCell>
-                    <TableCell className="border text-center">
-                      {row.bills}
-                    </TableCell>
-                  </TableRow>
-                ))}
-
-                {/* TOTAL ROW */}
-                <TableRow className="bg-muted font-semibold">
-                  <TableCell className="border text-red-500">Total</TableCell>
-                  <TableCell />
-                  <TableCell className="border text-center">
-                    {totals.cashSales.toFixed(2)}
-                  </TableCell>
-                  <TableCell />
-                  <TableCell className="border text-center">
-                    {totals.cashTotal.toFixed(2)}
-                  </TableCell>
-                  <TableCell className="border text-center">
-                    {totals.creditSales.toFixed(2)}
-                  </TableCell>
-                  <TableCell />
-                  <TableCell className="border text-center">
-                    {totals.creditTotal.toFixed(2)}
-                  </TableCell>
-                  <TableCell className="border text-center">
-                    {totals.total.toFixed(2)}
-                  </TableCell>
-                  <TableCell className="border text-center">
-                    {totals.items}
-                  </TableCell>
-                  <TableCell className="border text-center">2</TableCell>
-                  <TableCell className="border text-center">
-                    {totals.qty}
-                  </TableCell>
-                  <TableCell className="border text-center">10</TableCell>
-                  <TableCell className="border text-center">
-                    {totals.bills}
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
+            <DynamicListTable columns={columns} data={data} showFooter={true} />
           </div>
         </CardContent>
       </Card>
