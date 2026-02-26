@@ -8,6 +8,7 @@ import {
   Send,
   Printer,
   ChevronDown,
+  ArrowBigLeft,
 } from "lucide-react";
 import {
   Table,
@@ -381,9 +382,7 @@ const SaleModify = () => {
               {filteredData.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell>{row.date}</TableCell>
-                  <TableCell className="text-blue-500 cursor-pointer hover:underline">
-                    {row.bill}
-                  </TableCell>
+                  <TableCell className="">{row.bill}</TableCell>
                   <TableCell>{row.mobile}</TableCell>
                   <TableCell>{row.name}</TableCell>
                   <TableCell>₹ {row.billValue}</TableCell>
@@ -410,8 +409,9 @@ const SaleModify = () => {
               variant="ghost"
               size="sm"
               onClick={() => setSelectedSale(null)}
-              className="text-xs text-gray-400 hover:text-gray-600"
-            >
+              className="text-xs text-gray-400 hover:text-gray-600 cursor-pointer"
+              >
+                <ArrowBigLeft/>
               Close
             </Button>
           </div>
