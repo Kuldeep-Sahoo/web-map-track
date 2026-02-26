@@ -1,5 +1,14 @@
 import { useMemo, useState } from "react";
-import { Edit, Trash2, Plus, Minus, CalendarIcon } from "lucide-react";
+import {
+  Edit,
+  Trash2,
+  CalendarIcon,
+  MinusCircle,
+  PlusCircle,
+  Send,
+  Printer,
+  ChevronDown,
+} from "lucide-react";
 import {
   Table,
   TableHeader,
@@ -40,8 +49,14 @@ interface ProductRow {
   pack: string;
   rate: number;
   qty: number;
+  tab: number; // Added Tab field
   mrp: number;
   discount: number;
+  batch: string; // Added Batch
+  exp: string; // Added Exp
+  hsn: string; // Added HSN
+  sgst: number; // Added SGST
+  cgst: number; // Added CGST
 }
 
 /* ================= DUMMY DATA ================= */
@@ -50,45 +65,125 @@ const dummySales: SaleRow[] = [
   {
     id: 1,
     date: "10-12-2024",
-    bill: "A012972",
-    mobile: "5865546575",
-    name: "S.Mohanty",
+    bill: "A011781",
+    mobile: "323143",
+    name: "Mishra Pharmaceutical",
     payType: "Cash",
     billValue: 1200,
   },
   {
     id: 2,
-    date: "10-12-2024",
-    bill: "A012972",
-    mobile: "5865546575",
-    name: "S.Mohanty",
-    payType: "Cash",
-    billValue: 1200,
+    date: "11-12-2024",
+    bill: "A011782",
+    mobile: "9876543210",
+    name: "City Pharmacy",
+    payType: "Credit",
+    billValue: 850,
   },
 ];
 
 const dummyProducts: ProductRow[] = [
   {
     id: 1,
-    product: "TELMISARTAN AVM TAB",
+    product: "TELSARTAN AVM TAB",
     image:
       "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXnJAbhL9nlViJJTfngOT2DCfU0HGibfJn3A&s",
-    pack: "10's",
-    rate: 50,
+    pack: "10'S",
+    rate: 50.0,
     qty: 2,
-    mrp: 100,
-    discount: 10,
+    tab: 0,
+    mrp: 100.0,
+    discount: 10.0,
+    batch: "3061",
+    exp: "8/26",
+    hsn: "6.00",
+    sgst: 6.0,
+    cgst: 6.0,
   },
   {
     id: 2,
-    product: "DOLOPAR 650",
+    product: "OTRIVIN ADVANCE",
+    image:
+      "https://onemg.gumlet.io/l_watermark_346,w_480,h_480/a_ignore,w_480,h_480,c_fit,q_auto,f_auto/cropped/mp2w6x1g1j5w4j1w4j1w.jpg",
+    pack: "10'S",
+    rate: 50.0,
+    qty: 1,
+    tab: 0,
+    mrp: 100.0,
+    discount: 10.0,
+    batch: "3235",
+    exp: "8/26",
+    hsn: "6.00",
+    sgst: 6.0,
+    cgst: 6.0,
+  },
+  {
+    id: 3,
+    product: "TELSARTAN LN 40",
     image:
       "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXnJAbhL9nlViJJTfngOT2DCfU0HGibfJn3A&s",
-    pack: "10's",
-    rate: 40,
+    pack: "10'S",
+    rate: 50.0,
+    qty: 5,
+    tab: 0,
+    mrp: 100.0,
+    discount: 10.0,
+    batch: "9899",
+    exp: "8/26",
+    hsn: "6.00",
+    sgst: 6.0,
+    cgst: 6.0,
+  },
+  {
+    id: 4,
+    product: "FAT METABOLISER",
+    image:
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXnJAbhL9nlViJJTfngOT2DCfU0HGibfJn3A&s",
+    pack: "10'S",
+    rate: 50.0,
     qty: 1,
-    mrp: 40,
-    discount: 0,
+    tab: 0,
+    mrp: 100.0,
+    discount: 10.0,
+    batch: "7738",
+    exp: "8/26",
+    hsn: "6.00",
+    sgst: 6.0,
+    cgst: 6.0,
+  },
+  {
+    id: 5,
+    product: "GARNIER VITAMIN C GEL",
+    image:
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXnJAbhL9nlViJJTfngOT2DCfU0HGibfJn3A&s",
+    pack: "10'S",
+    rate: 50.0,
+    qty: 1,
+    tab: 0,
+    mrp: 100.0,
+    discount: 10.0,
+    batch: "2545",
+    exp: "8/26",
+    hsn: "6.00",
+    sgst: 6.0,
+    cgst: 6.0,
+  },
+  {
+    id: 6,
+    product: "DOLOKIND PLUS",
+    image:
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXnJAbhL9nlViJJTfngOT2DCfU0HGibfJn3A&s",
+    pack: "10'S",
+    rate: 50.0,
+    qty: 0,
+    tab: 6,
+    mrp: 100.0,
+    discount: 10.0,
+    batch: "4038",
+    exp: "8/26",
+    hsn: "6.00",
+    sgst: 6.0,
+    cgst: 6.0,
   },
 ];
 
@@ -126,31 +221,30 @@ const SaleModify = () => {
     );
   };
 
+  const updateTab = (id: number, val: number) => {
+    setProducts((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, tab: val < 0 ? 0 : val } : p)),
+    );
+  };
+
   const deleteProduct = (id: number) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
   };
 
   const calculateAmount = (p: ProductRow) => {
-    const total = p.rate * p.qty;
+    // Basic calculation logic: (Rate * Qty) - Discount + Tax (simplified for display)
+    // Adjust formula based on your exact business logic
+    const total = p.rate * (p.qty + (p.tab > 0 ? p.tab / 10 : 0)); // Assuming tab is partial pack
     const discountAmt = (total * p.discount) / 100;
     return total - discountAmt;
   };
 
-  const totalItems = products.length;
-  const totalQty = products.reduce((a, b) => a + b.qty, 0);
-  const totalMrp = products.reduce((a, b) => a + b.rate * b.qty, 0);
-  const totalDiscount = products.reduce(
-    (a, b) => a + (b.rate * b.qty * b.discount) / 100,
-    0,
-  );
-  const invoiceValue = totalMrp - totalDiscount;
-
   /* ================= RETURN ================= */
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-sans">
       {/* ================= FILTER (ALWAYS VISIBLE) ================= */}
-      <div className="p-4 rounded-xl border bg-white grid grid-cols-3 gap-6">
+      <div className="p-4 rounded-xl border bg-white grid grid-cols-3 gap-6 shadow-sm">
         <div className="flex gap-4 justify-between items-center">
           <label className="text-sm min-w-fit text-[#00a8ad] font-bold">
             Bill No :
@@ -158,7 +252,7 @@ const SaleModify = () => {
           <Input
             value={billNo}
             onChange={(e) => setBillNo(e.target.value)}
-            className="border w-full px-3 py-2 rounded-md"
+            className="border w-full px-3 py-2 rounded-md h-9"
           />
         </div>
 
@@ -169,7 +263,7 @@ const SaleModify = () => {
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="border w-full px-3 py-2 rounded-md"
+            className="border w-full px-3 py-2 rounded-md h-9"
           />
         </div>
         <div className="flex items-center gap-4">
@@ -181,40 +275,32 @@ const SaleModify = () => {
               <Button
                 variant={"outline"}
                 className={cn(
-                  "flex-1 justify-between text-left font-medium h-10 bg-white border-gray-200 rounded-lg focus-visible:ring-[#00B4A5] hover:bg-white text-gray-700",
+                  "flex-1 justify-between text-left font-medium h-9 bg-white border-gray-200 rounded-lg focus-visible:ring-[#00B4A5] hover:bg-white text-gray-700",
                 )}
               >
-                <CalendarIcon className="h-5 w-5 text-[#00B4A5]" />
+                <span className="text-xs">10-12-2024</span>
+                <CalendarIcon className="h-4 w-4 text-[#00B4A5]" />
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                mode="single"
-                // selected={date}
-                // onSelect={setDate}
-                initialFocus
-              />
+              <Calendar mode="single" initialFocus />
             </PopoverContent>
           </Popover>
-          <div>To: </div>
+          <div className="text-sm">To</div>
           <Popover>
             <PopoverTrigger asChild>
               <Button
                 variant={"outline"}
                 className={cn(
-                  "flex-1 justify-between text-left font-medium h-10 bg-white border-gray-200 rounded-lg focus-visible:ring-[#00B4A5] hover:bg-white text-gray-700",
+                  "flex-1 justify-between text-left font-medium h-9 bg-white border-gray-200 rounded-lg focus-visible:ring-[#00B4A5] hover:bg-white text-gray-700",
                 )}
               >
-                <CalendarIcon className="h-5 w-5 text-[#00B4A5]" />
+                <span className="text-xs">14-12-2024</span>
+                <CalendarIcon className="h-4 w-4 text-[#00B4A5]" />
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                mode="single"
-                // selected={date}
-                // onSelect={setDate}
-                initialFocus
-              />
+              <Calendar mode="single" initialFocus />
             </PopoverContent>
           </Popover>
         </div>
@@ -226,9 +312,29 @@ const SaleModify = () => {
           <Input
             value={mobile}
             onChange={(e) => setMobile(e.target.value)}
-            className="border w-full px-3 py-2 rounded-md"
+            className="border w-full px-3 py-2 rounded-md h-9"
           />
         </div>
+
+
+        <div className="flex gap-4 justify-between items-center">
+          <label className="text-sm min-w-fit text-[#00a8ad] font-bold">
+            Bill Type :
+          </label>
+          <Button
+            variant="outline"
+            className="w-full justify-between h-9 text-gray-500 font-normal"
+          >
+            All <ChevronDown className="h-4 w-4 opacity-50" />
+          </Button>
+        </div>
+      </div>
+
+      {/* Search Button Area */}
+      <div>
+        <Button className="bg-[#00a8ad] hover:bg-[#008f94] text-white px-8">
+          Search
+        </Button>
       </div>
 
       {!selectedSale ? (
@@ -236,13 +342,23 @@ const SaleModify = () => {
         <div className="">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Bill</TableHead>
-                <TableHead>Mobile</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Bill Value</TableHead>
-                <TableHead>Action</TableHead>
+              <TableRow className="">
+                <TableHead className="">Date</TableHead>
+                <TableHead className="">
+                  Bill No
+                </TableHead>
+                <TableHead className="">
+                  Mobile No
+                </TableHead>
+                <TableHead className="">
+                  Party Name
+                </TableHead>
+                <TableHead className="">
+                  Bill Value
+                </TableHead>
+                <TableHead className="">
+                  Action
+                </TableHead>
               </TableRow>
             </TableHeader>
 
@@ -250,10 +366,12 @@ const SaleModify = () => {
               {filteredData.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell>{row.date}</TableCell>
-                  <TableCell>{row.bill}</TableCell>
+                  <TableCell className="text-blue-500 cursor-pointer hover:underline">
+                    {row.bill}
+                  </TableCell>
                   <TableCell>{row.mobile}</TableCell>
                   <TableCell>{row.name}</TableCell>
-                  <TableCell>{row.billValue}</TableCell>
+                  <TableCell>₹ {row.billValue}</TableCell>
                   <TableCell>
                     <Edit
                       className="h-4 w-4 text-green-600 cursor-pointer"
@@ -266,129 +384,196 @@ const SaleModify = () => {
           </Table>
         </div>
       ) : (
-        /* ================= EDIT MODE ================= */
-        <div className="space-y-6">
-          {/* PRODUCT TABLE */}
-          <div className="bg-white p-4 rounded-xl border">
-            <h3 className="text-[#00a8ad] font-semibold mb-4">
+        /* ================= EDIT MODE (MATCHING SCREENSHOT) ================= */
+        <div className="bg-white p-4 rounded-xl border shadow-sm space-y-4 mt-6">
+          {/* Edit Mode Header / Title */}
+          <div className="flex justify-between items-end">
+            <h3 className="text-[#FF6B6B] font-semibold text-sm underline decoration-[#FF6B6B] underline-offset-4">
               Sales History ({products.length})
             </h3>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setSelectedSale(null)}
+              className="text-xs text-gray-400 hover:text-gray-600"
+            >
+              Close
+            </Button>
+          </div>
 
+          {/* Table Container */}
+          <div className="">
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead></TableHead>
-                  <TableHead>Product</TableHead>
-                  <TableHead>Pack</TableHead>
-                  <TableHead>Rate</TableHead>
-                  <TableHead>Qty</TableHead>
-                  <TableHead>MRP</TableHead>
-                  <TableHead>Dis%</TableHead>
-                  <TableHead>Amount</TableHead>
+                <TableRow className="">
+                  <TableHead className="">
+                    Product
+                  </TableHead>
+                  <TableHead className="">
+                    Pack
+                  </TableHead>
+                  <TableHead className="">
+                    Rate
+                  </TableHead>
+                  <TableHead className=" w-32">
+                    Qty
+                  </TableHead>
+                  <TableHead className=" w-32">
+                    Tab
+                  </TableHead>
+                  <TableHead className="">
+                    M.R.P./Qty
+                  </TableHead>
+                  <TableHead className="">
+                    Dis%
+                  </TableHead>
+                  <TableHead className="">
+                    Batch
+                  </TableHead>
+                  <TableHead className="">
+                    Exp.
+                  </TableHead>
+                  <TableHead className="">
+                    HSN
+                  </TableHead>
+                  <TableHead className="">
+                    SGST
+                  </TableHead>
+                  <TableHead className="">
+                    CGST
+                  </TableHead>
+                  <TableHead className="">
+                    Amount
+                  </TableHead>
                 </TableRow>
               </TableHeader>
-
               <TableBody>
-                {products.map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell>
-                      <Trash2
-                        className="h-4 w-4 text-red-500 cursor-pointer"
-                        onClick={() => deleteProduct(p.id)}
-                      />
+                {products.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    className="text-center hover:bg-gray-50 border-b"
+                  >
+                    {/* Product Column with Image & Trash */}
+                    <TableCell className="p-2">
+                      <div className="flex items-center gap-3">
+                        <Trash2
+                          className="h-4 w-4 text-[#FF6B6B] cursor-pointer hover:text-red-700"
+                          onClick={() => deleteProduct(row.id)}
+                        />
+                        <img
+                          src={row.image}
+                          alt="prod"
+                          className="h-8 w-8 object-cover border bg-white"
+                        />
+                        <span className="text-xs font-bold underline decoration-gray-300 underline-offset-2 text-gray-700 whitespace-nowrap text-left">
+                          {row.product}
+                        </span>
+                      </div>
                     </TableCell>
 
-                    <TableCell className="flex items-center gap-2">
-                      <img
-                        src={p.image}
-                        className="w-10 h-10 object-cover rounded"
-                      />
-                      {p.product}
+                    <TableCell className="text-xs text-gray-600">
+                      {row.pack}
+                    </TableCell>
+                    <TableCell className="text-xs text-gray-600">
+                      {row.rate.toFixed(2)}
                     </TableCell>
 
-                    <TableCell>{p.pack}</TableCell>
-
+                    {/* Qty Control */}
                     <TableCell>
-                      <input
-                        type="number"
-                        value={p.rate}
-                        onChange={(e) =>
-                          updateProduct(p.id, "rate", +e.target.value)
-                        }
-                        className="w-20 border px-2 py-1 rounded"
-                      />
-                    </TableCell>
-
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Minus
-                          className="h-4 w-4 cursor-pointer"
+                      <div className="flex items-center justify-center gap-1 border rounded px-1 py-1 w-fit mx-auto bg-white">
+                        <MinusCircle
+                          className="h-4 w-4 text-orange-400 cursor-pointer hover:scale-110 transition"
                           onClick={() =>
-                            updateProduct(p.id, "qty", Math.max(1, p.qty - 1))
+                            row.qty > 0 &&
+                            updateProduct(row.id, "qty", row.qty - 1)
                           }
                         />
-                        {p.qty}
-                        <Plus
-                          className="h-4 w-4 cursor-pointer"
-                          onClick={() => updateProduct(p.id, "qty", p.qty + 1)}
+                        <input
+                          className="w-6 text-center text-xs outline-none font-bold text-gray-700"
+                          value={row.qty}
+                          readOnly
+                        />
+                        <PlusCircle
+                          className="h-4 w-4 text-orange-400 cursor-pointer hover:scale-110 transition"
+                          onClick={() =>
+                            updateProduct(row.id, "qty", row.qty + 1)
+                          }
                         />
                       </div>
                     </TableCell>
 
-                    <TableCell>{p.mrp}</TableCell>
-
+                    {/* Tab Control */}
                     <TableCell>
-                      <input
-                        type="number"
-                        value={p.discount}
-                        onChange={(e) =>
-                          updateProduct(p.id, "discount", +e.target.value)
-                        }
-                        className="w-16 border px-2 py-1 rounded"
-                      />
+                      <div className="flex items-center justify-center gap-1 border rounded px-1 py-1 w-fit mx-auto bg-white">
+                        <MinusCircle
+                          className="h-4 w-4 text-orange-400 cursor-pointer hover:scale-110 transition"
+                          onClick={() => updateTab(row.id, row.tab - 1)}
+                        />
+                        <input
+                          className="w-6 text-center text-xs outline-none font-bold text-gray-700"
+                          value={row.tab}
+                          readOnly
+                        />
+                        <PlusCircle
+                          className="h-4 w-4 text-orange-400 cursor-pointer hover:scale-110 transition"
+                          onClick={() => updateTab(row.id, row.tab + 1)}
+                        />
+                      </div>
                     </TableCell>
 
-                    <TableCell>{calculateAmount(p).toFixed(2)}</TableCell>
+                    <TableCell className="text-xs text-gray-600">
+                      {row.mrp.toFixed(2)}
+                    </TableCell>
+                    <TableCell className="text-xs text-gray-600">
+                      {row.discount.toFixed(2)}
+                    </TableCell>
+                    <TableCell className="text-xs text-gray-600">
+                      {row.batch}
+                    </TableCell>
+                    <TableCell className="text-xs text-gray-600">
+                      {row.exp}
+                    </TableCell>
+                    <TableCell className="text-xs text-gray-600">
+                      {row.hsn}
+                    </TableCell>
+                    <TableCell className="text-xs text-gray-600">
+                      {row.sgst.toFixed(2)}
+                    </TableCell>
+                    <TableCell className="text-xs text-gray-600">
+                      {row.cgst.toFixed(2)}
+                    </TableCell>
+                    <TableCell className="text-xs font-semibold text-gray-700">
+                      {calculateAmount(row).toFixed(2)}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </div>
 
-          {/* TOTAL BILLING */}
-          <div className="bg-white p-4 rounded-xl border  items-center flex justify-between">
-            <div className="flex justify-between items-center gap-6">
-              <p className="text-red-400 font-semibold text-2xl">
-                TOTAL BILLING
-              </p>
-              <div className="flex flex-col justify-center items-center mx-7">
-                <p>Total Items: </p>
-                <p className="font-bold">{totalItems}</p>
-              </div>
-              <div className="flex flex-col justify-center items-center mx-7">
-                <p>Total Qty:</p>
-                <p className="font-bold"> {totalQty}</p>
-              </div>
-              <div className="flex flex-col justify-center items-center mx-7">
-                <p>M.R.P Value: </p>
-                <p className="font-bold">{totalMrp.toFixed(2)}</p>
-              </div>
-              <div className="flex flex-col justify-center items-center mx-7">
-                <p>Discount: </p>
-                <p className="font-bold">{totalDiscount.toFixed(2)}</p>
-              </div>
-              <div className="flex flex-col justify-center items-center mx-7">
-                <p>Invoice Value:</p>
-                <p className="font-bold">{invoiceValue.toFixed(2)}</p>
-              </div>
+          {/* Footer Actions */}
+          <div className="flex justify-between items-center pt-4">
+            <div className="flex gap-4">
+              <Button className="bg-[#00a8ad] hover:bg-[#008f94] text-white rounded-md px-6 font-medium">
+                <Send className="w-4 h-4 mr-2" /> Send eBill
+                <ChevronDown className="w-4 h-4 ml-2 opacity-70" />
+              </Button>
+              <Button
+                variant="outline"
+                className="border-[#00a8ad] text-gray-700 hover:bg-[#00a8ad]/10 rounded-md px-6 font-medium"
+              >
+                <Printer className="w-4 h-4 mr-2 text-[#00a8ad]" /> Print Bill
+              </Button>
             </div>
 
-            <button
-              onClick={() => setSelectedSale(null)}
-              className="bg-[#00a8ad] text-white px-6 py-2 rounded-lg w-fit"
-            >
-              Update
-            </button>
+            <div className="flex items-center gap-3">
+              <span className="text-[#FF6B6B] font-bold text-sm uppercase tracking-wide">
+                Average Discount % :
+              </span>
+              <div className="border border-[#00a8ad] rounded px-3 py-1 flex items-center gap-2 text-[#00a8ad] font-bold text-sm bg-white">
+                10.0 <ChevronDown className="h-4 w-4" />
+              </div>
+            </div>
           </div>
         </div>
       )}
