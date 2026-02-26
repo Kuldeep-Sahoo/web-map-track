@@ -2,7 +2,17 @@
 import * as React from "react";
 import { useRef, useState, useCallback, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
-import { Trash2, Plus, Minus, Send, Printer, ChevronDown, MessageCircle, MessageSquare, Mail } from "lucide-react";
+import {
+  Trash2,
+  Plus,
+  Minus,
+  Send,
+  Printer,
+  ChevronDown,
+  MessageCircle,
+  MessageSquare,
+  Mail,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -19,7 +29,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/pages/sale/utils/utils";
-import type { RowData } from "@/types/type";
+import type { RowData, SalesTableProps } from "@/types/type";
 import { PREDEFINED_PRODUCTS } from "@/mockdata";
 
 export const createEmptyRow = (): RowData => ({
@@ -39,8 +49,11 @@ export const createEmptyRow = (): RowData => ({
   tab: 0,
   dis: "10.00",
   amount: "0.00",
+  free: "0",
+  gst: "0.00",
 });
 
+// product suggestion component
 const ProductSuggestionInput = ({
   value,
   onSelect,
@@ -62,7 +75,7 @@ const ProductSuggestionInput = ({
     left: 0,
     width: 0,
   });
-  //same as useeffect works but uselayout it fires synchronously after all DOM mutations. Use this to read layout from the DOM and synchronously re-render 
+  //same as useeffect works but uselayout it fires synchronously after all DOM mutations. Use this to read layout from the DOM and synchronously re-render
   useLayoutEffect(() => {
     if (containerRef.current) {
       const rect = containerRef.current.getBoundingClientRect();
@@ -185,14 +198,7 @@ const ProductSuggestionInput = ({
   );
 };
 
-interface SalesTableProps {
-  rows: RowData[];
-  setRows: React.Dispatch<React.SetStateAction<RowData[]>>;
-  avgDiscount: string;
-  updateRow: (id: string, updates: Partial<RowData>) => void;
-  applyGlobalDiscount: (discount: string) => void;
-  handlePrint: () => void;
-}
+
 
 function SalesTable({
   rows,
@@ -332,7 +338,7 @@ function SalesTable({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((row, index) => (
+              {rows.map((row) => (
                 <TableRow key={row.id} className="h-14 border-b border-gray-50">
                   <TableCell className="min-w-[300px]">
                     <div className="flex items-center gap-3 h-full">
@@ -475,7 +481,12 @@ function SalesTable({
                 <ChevronDown className="h-4 w-4" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-96 p-6 pb-4 bg-white rounded-2xl shadow-2xl border-none" align="start" side="top" sideOffset={10}>
+            <PopoverContent
+              className="w-96 p-6 pb-4 bg-white rounded-2xl shadow-2xl border-none"
+              align="start"
+              side="top"
+              sideOffset={10}
+            >
               <div className="space-y-6">
                 {/* WhatsApp */}
                 <div className="flex items-center gap-4">
@@ -485,7 +496,12 @@ function SalesTable({
                   </div>
                   <Input
                     value={ebillData.whatsapp}
-                    onChange={(e) => setEbillData(prev => ({ ...prev, whatsapp: e.target.value }))}
+                    onChange={(e) =>
+                      setEbillData((prev) => ({
+                        ...prev,
+                        whatsapp: e.target.value,
+                      }))
+                    }
                     className="flex-1 h-11 rounded-xl border-gray-200 focus-visible:ring-teal-400"
                   />
                 </div>
@@ -498,7 +514,9 @@ function SalesTable({
                   </div>
                   <Input
                     value={ebillData.sms}
-                    onChange={(e) => setEbillData(prev => ({ ...prev, sms: e.target.value }))}
+                    onChange={(e) =>
+                      setEbillData((prev) => ({ ...prev, sms: e.target.value }))
+                    }
                     className="flex-1 h-11 rounded-xl border-gray-200 focus-visible:ring-teal-400"
                   />
                 </div>
@@ -511,7 +529,12 @@ function SalesTable({
                   </div>
                   <Input
                     value={ebillData.email}
-                    onChange={(e) => setEbillData(prev => ({ ...prev, email: e.target.value }))}
+                    onChange={(e) =>
+                      setEbillData((prev) => ({
+                        ...prev,
+                        email: e.target.value,
+                      }))
+                    }
                     className="flex-1 h-11 rounded-xl border-gray-200 focus-visible:ring-teal-400"
                   />
                 </div>

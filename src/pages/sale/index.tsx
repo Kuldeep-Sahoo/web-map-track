@@ -4,8 +4,6 @@ import SalesTable from "./components/SalesTable";
 import TotalBilling from "./components/TotalBilling";
 import { generatePrintableBill } from "./utils/printUtility";
 
-// Removed unused medicine image imports
-
 export interface RowData {
   id: string;
   productName: string;
