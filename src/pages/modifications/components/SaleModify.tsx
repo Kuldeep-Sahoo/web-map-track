@@ -27,6 +27,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
+import TotalBilling from "@/components/TotalBilling";
 
 /* ================= TYPES ================= */
 
@@ -238,6 +239,31 @@ const SaleModify = () => {
     const discountAmt = (total * p.discount) / 100;
     return total - discountAmt;
   };
+  const totals = useMemo(() => {
+    return products.reduce(
+      (acc, p) => {
+        const lineQty = p.qty + (p.tab > 0 ? p.tab / 10 : 0);
+        const lineMrp = p.mrp * lineQty;
+        const lineAmount = calculateAmount(p);
+        const lineDiscount = lineMrp - lineAmount;
+
+        return {
+          Total_Items: acc.Total_Items + 1,
+          Total_Qty: acc.Total_Qty + lineQty,
+          MRP_Value: acc.MRP_Value + lineMrp,
+          Discount: acc.Discount + lineDiscount,
+          Invoice_Value: acc.Invoice_Value + lineAmount,
+        };
+      },
+      {
+        Total_Items: 0,
+        Total_Qty: 0,
+        MRP_Value: 0,
+        Discount: 0,
+        Invoice_Value: 0,
+      },
+    );
+  }, [products]);
 
   /* ================= RETURN ================= */
 
@@ -316,7 +342,6 @@ const SaleModify = () => {
           />
         </div>
 
-
         <div className="flex gap-4 justify-between items-center">
           <label className="text-sm min-w-fit text-[#00a8ad] font-bold">
             Bill Type :
@@ -344,21 +369,11 @@ const SaleModify = () => {
             <TableHeader>
               <TableRow className="">
                 <TableHead className="">Date</TableHead>
-                <TableHead className="">
-                  Bill No
-                </TableHead>
-                <TableHead className="">
-                  Mobile No
-                </TableHead>
-                <TableHead className="">
-                  Party Name
-                </TableHead>
-                <TableHead className="">
-                  Bill Value
-                </TableHead>
-                <TableHead className="">
-                  Action
-                </TableHead>
+                <TableHead className="">Bill No</TableHead>
+                <TableHead className="">Mobile No</TableHead>
+                <TableHead className="">Party Name</TableHead>
+                <TableHead className="">Bill Value</TableHead>
+                <TableHead className="">Action</TableHead>
               </TableRow>
             </TableHeader>
 
@@ -406,45 +421,19 @@ const SaleModify = () => {
             <Table>
               <TableHeader>
                 <TableRow className="">
-                  <TableHead className="">
-                    Product
-                  </TableHead>
-                  <TableHead className="">
-                    Pack
-                  </TableHead>
-                  <TableHead className="">
-                    Rate
-                  </TableHead>
-                  <TableHead className=" w-32">
-                    Qty
-                  </TableHead>
-                  <TableHead className=" w-32">
-                    Tab
-                  </TableHead>
-                  <TableHead className="">
-                    M.R.P./Qty
-                  </TableHead>
-                  <TableHead className="">
-                    Dis%
-                  </TableHead>
-                  <TableHead className="">
-                    Batch
-                  </TableHead>
-                  <TableHead className="">
-                    Exp.
-                  </TableHead>
-                  <TableHead className="">
-                    HSN
-                  </TableHead>
-                  <TableHead className="">
-                    SGST
-                  </TableHead>
-                  <TableHead className="">
-                    CGST
-                  </TableHead>
-                  <TableHead className="">
-                    Amount
-                  </TableHead>
+                  <TableHead className="">Product</TableHead>
+                  <TableHead className="">Pack</TableHead>
+                  <TableHead className="">Rate</TableHead>
+                  <TableHead className=" w-32">Qty</TableHead>
+                  <TableHead className=" w-32">Tab</TableHead>
+                  <TableHead className="">M.R.P./Qty</TableHead>
+                  <TableHead className="">Dis%</TableHead>
+                  <TableHead className="">Batch</TableHead>
+                  <TableHead className="">Exp.</TableHead>
+                  <TableHead className="">HSN</TableHead>
+                  <TableHead className="">SGST</TableHead>
+                  <TableHead className="">CGST</TableHead>
+                  <TableHead className="">Amount</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -575,6 +564,13 @@ const SaleModify = () => {
               </div>
             </div>
           </div>
+          <TotalBilling
+            Total_Items={totals.Total_Items}
+            Total_Qty={totals.Total_Qty.toFixed(1)} // Format if you allow partial tabs
+            MRP_Value={totals.MRP_Value.toFixed(2)}
+            Discount={totals.Discount.toFixed(2)}
+            Invoice_Value={totals.Invoice_Value.toFixed(2)}
+          />
         </div>
       )}
     </div>
