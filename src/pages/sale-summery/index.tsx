@@ -9,7 +9,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/components/ui/CustomTable";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -173,7 +173,118 @@ const SaleSummery: React.FC = () => {
 
           {/* 🔹 TABLE */}
           <div className="rounded-md border overflow-x-auto">
-            <DynamicListTable columns={columns} data={data} showFooter={true} />
+            <Table>
+              <TableHeader>
+                <TableRow className=" bg-[#00a8ad] hover:bg-[#00a8ad]">
+                  {[
+                    "Date",
+                    "Billing",
+                    "Cash Sales",
+                    "Cash S/R",
+                    "Cash Total",
+                    "Credit Sales",
+                    "Credit S/R",
+                    "Credit Total",
+                    "Total",
+                    "Items",
+                    "Avg",
+                    "Qty.",
+                    "Avg",
+                    "Bills",
+                  ].map((header) => (
+                    <TableHead
+                      key={header}
+                      className="border  border-white text-white text-center font-semibold whitespace-nowrap"
+                    >
+                      {header}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+
+              <TableBody>
+                {salesData.map((row, index) => (
+                  <TableRow key={index}>
+                    <TableCell className="border text-center">
+                      {row.date}
+                    </TableCell>
+                    <TableCell className="border text-center">
+                      {row.billing}
+                    </TableCell>
+                    <TableCell className="border text-center">
+                      {row.cashSales.toFixed(2)}
+                    </TableCell>
+                    <TableCell className="border text-center">
+                      {row.cashSR}
+                    </TableCell>
+                    <TableCell className="border text-center">
+                      {row.cashTotal.toFixed(2)}
+                    </TableCell>
+                    <TableCell className="border text-center">
+                      {row.creditSales.toFixed(2)}
+                    </TableCell>
+                    <TableCell className="border text-center">
+                      {row.creditSR}
+                    </TableCell>
+                    <TableCell className="border text-center">
+                      {row.creditTotal.toFixed(2)}
+                    </TableCell>
+                    <TableCell className="border text-center font-medium">
+                      {row.total.toFixed(2)}
+                    </TableCell>
+                    <TableCell className="border text-center">
+                      {row.items}
+                    </TableCell>
+                    <TableCell className="border text-center">
+                      {row.avgItems}
+                    </TableCell>
+                    <TableCell className="border text-center">
+                      {row.qty}
+                    </TableCell>
+                    <TableCell className="border text-center">
+                      {row.avgQty}
+                    </TableCell>
+                    <TableCell className="border text-center">
+                      {row.bills}
+                    </TableCell>
+                  </TableRow>
+                ))}
+
+                {/* TOTAL ROW */}
+                <TableRow className="bg-muted font-semibold">
+                  <TableCell className="border text-red-500">Total</TableCell>
+                  <TableCell />
+                  <TableCell className="border text-center">
+                    {totals.cashSales.toFixed(2)}
+                  </TableCell>
+                  <TableCell />
+                  <TableCell className="border text-center">
+                    {totals.cashTotal.toFixed(2)}
+                  </TableCell>
+                  <TableCell className="border text-center">
+                    {totals.creditSales.toFixed(2)}
+                  </TableCell>
+                  <TableCell />
+                  <TableCell className="border text-center">
+                    {totals.creditTotal.toFixed(2)}
+                  </TableCell>
+                  <TableCell className="border text-center">
+                    {totals.total.toFixed(2)}
+                  </TableCell>
+                  <TableCell className="border text-center">
+                    {totals.items}
+                  </TableCell>
+                  <TableCell className="border text-center">2</TableCell>
+                  <TableCell className="border text-center">
+                    {totals.qty}
+                  </TableCell>
+                  <TableCell className="border text-center">10</TableCell>
+                  <TableCell className="border text-center">
+                    {totals.bills}
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </div>
         </CardContent>
       </Card>

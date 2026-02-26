@@ -14,7 +14,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/components/ui/CustomTable";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -163,7 +163,7 @@ const PurchaseSummery = () => {
           </div>
 
           {/* 🔹 TABLE */}
-          <div className="overflow-x-auto rounded-lg border border-gray-200">
+          <div className="">
             <Table>
               <TableHeader>
                 <TableRow className="bg-[#00a8ad] hover:bg-[#00a8ad]">
@@ -179,7 +179,7 @@ const PurchaseSummery = () => {
                   ].map((header) => (
                     <TableHead
                       key={header}
-                      className="text-white text-center font-semibold border border-white"
+                      className=" "
                     >
                       {header}
                     </TableHead>
@@ -190,28 +190,28 @@ const PurchaseSummery = () => {
               <TableBody>
                 {salesData.map((row, index) => (
                   <TableRow key={index} className="hover:bg-gray-50">
-                    <TableCell className="text-center border">
+                    <TableCell className="text-center ">
                       {row.date}
                     </TableCell>
-                    <TableCell className="text-center border">
+                    <TableCell className="text-center ">
                       {row.cashPurchase.toFixed(2)}
                     </TableCell>
-                    <TableCell className="text-center border">
+                    <TableCell className="text-center ">
                       {row.cashPR}
                     </TableCell>
-                    <TableCell className="text-center border">
+                    <TableCell className="text-center ">
                       {row.cashTotal.toFixed(2)}
                     </TableCell>
-                    <TableCell className="text-center border">
+                    <TableCell className="text-center ">
                       {row.creditPurchase.toFixed(2)}
                     </TableCell>
-                    <TableCell className="text-center border">
+                    <TableCell className="text-center ">
                       {row.creditPR}
                     </TableCell>
-                    <TableCell className="text-center border">
+                    <TableCell className="text-center ">
                       {row.creditTotal.toFixed(2)}
                     </TableCell>
-                    <TableCell className="text-center border">
+                    <TableCell className="text-center ">
                       {row.totalPurchase.toFixed(2)}
                     </TableCell>
                   </TableRow>
@@ -220,21 +220,21 @@ const PurchaseSummery = () => {
                 {/* TOTAL ROW */}
                 <TableRow className="bg-gray-100 font-semibold">
                   <TableCell className="text-red-400 border">Total</TableCell>
-                  <TableCell className="text-center border">
+                  <TableCell className="text-center ">
                     {totals.cashPurchase.toFixed(2)}
                   </TableCell>
                   <TableCell className="border" />
-                  <TableCell className="text-center border">
+                  <TableCell className="text-center ">
                     {totals.cashTotal.toFixed(2)}
                   </TableCell>
-                  <TableCell className="text-center border">
+                  <TableCell className="text-center ">
                     {totals.creditPurchase.toFixed(2)}
                   </TableCell>
                   <TableCell className="border" />
-                  <TableCell className="text-center border">
+                  <TableCell className="text-center ">
                     {totals.creditTotal.toFixed(2)}
                   </TableCell>
-                  <TableCell className="text-center border">
+                  <TableCell className="text-center ">
                     {totals.totalPurchase.toFixed(2)}
                   </TableCell>
                 </TableRow>
