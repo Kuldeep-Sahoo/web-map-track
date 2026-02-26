@@ -4,7 +4,8 @@ import med3 from "@/assets/medicines/2a04902a529a4b341599357b5727e37ddcce41ff.pn
 import med4 from "@/assets/medicines/67a58f71009dd94ea6367fefdc39ee0a2a31fb9e.png";
 import med5 from "@/assets/medicines/af2266ee50d78375c1c8a67fc550e1d82125e6d7.png";
 import med6 from "@/assets/medicines/f016adf7e1ceaedc028a66c1d7e68a6bc78013b5.png";
-
+import type { SalesData, SalesRow } from "./types/type";
+// import type { Column } from "./components/DynamicListTable";
 export const PREDEFINED_PRODUCTS = [
   {
     productName: "TELSARTAN AVM TAB",
@@ -96,5 +97,71 @@ export const PREDEFINED_PRODUCTS = [
     hsn: "3004",
     sgst: "6.00",
     cgst: "6.00",
+  },
+];
+export const salesData: SalesRow[] = [
+  {
+    date: "10-12-2024",
+    billing: "A012968 - A013000",
+    cashSales: 126.08,
+    cashSR: "-",
+    cashTotal: 126.08,
+    creditSales: 126.08,
+    creditSR: "-",
+    creditTotal: 126.08,
+    total: 252.16,
+    items: 47,
+    avgItems: 2,
+    qty: 296,
+    avgQty: 10,
+    bills: 30,
+  },
+  {
+    date: "10-12-2024",
+    billing: "A012968 - A013000",
+    cashSales: 126.08,
+    cashSR: "-",
+    cashTotal: 126.08,
+    creditSales: 126.08,
+    creditSR: "-",
+    creditTotal: 126.08,
+    total: 252.16,
+    items: 47,
+    avgItems: 2,
+    qty: 296,
+    avgQty: 10,
+    bills: 30,
+  },
+  {
+    date: "10-12-2024",
+    billing: "A012968 - A013000",
+    cashSales: 126.08,
+    cashSR: "-",
+    cashTotal: 126.08,
+    creditSales: 126.08,
+    creditSR: "-",
+    creditTotal: 126.08,
+    total: 252.16,
+    items: 47,
+    avgItems: 2,
+    qty: 296,
+    avgQty: 10,
+    bills: 30,
+  },
+  {
+    date: "10-12-2024",
+    billing: "A012968 - A013000",
+    cashSales: 126.08,
+    cashSR: "-",
+    cashTotal: 126.08,
+    creditSales: 126.08,
+    creditSR: "-",
+    creditTotal: 126.08,
+    total: 252.16,
+    items: 47,
+    avgItems: 2,
+    qty: 296,
+    avgQty: 10,
+    bills: 30,
   },
 ];

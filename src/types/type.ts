@@ -19,7 +19,22 @@ export interface RowData {
   free: string;
   gst: string;
 }
-
+export interface SalesRow {
+  date: string;
+  billing: string;
+  cashSales: number;
+  cashSR: string;
+  cashTotal: number;
+  creditSales: number;
+  creditSR: string;
+  creditTotal: number;
+  total: number;
+  items: number;
+  avgItems: number;
+  qty: number;
+  avgQty: number;
+  bills: number;
+}
 export interface SalesTableProps {
   rows: RowData[];
   setRows: React.Dispatch<React.SetStateAction<RowData[]>>;
@@ -34,4 +49,26 @@ export interface PurchaseTableProps {
   setRows: React.Dispatch<React.SetStateAction<RowData[]>>;
   updateRow: (id: string, updates: Partial<RowData>) => void;
   handlePrint: () => void;
+}
+// Define the shape of a Column using Generics (T)
+export interface Column<T> {
+  header: string;
+  accessor: keyof T | "custom"; // Key of the data object, or "custom" for computed columns
+  cell?: (value: any, row: T) => React.ReactNode;
+  footer?: (data: T[]) => React.ReactNode;
+}
+
+export interface DynamicListTableProps<T> {
+  columns: Column<T>[];
+  data: T[];
+  showFooter?: boolean;
+}
+export interface SalesData {
+  date: string;
+  billing: string;
+  cashSales: number;
+  cashSR: number;
+  cashTotal: number;
+  total: number;
+  // ... add other fields
 }

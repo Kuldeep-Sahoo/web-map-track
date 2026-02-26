@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo } from "react";
 import Billheader from "./components/Billheader";
 import SalesTable from "./components/SalesTable";
-import TotalBilling from "./components/TotalBilling";
+import TotalBilling from "@/components/TotalBilling";
 import { generatePrintableBill } from "./utils/printUtility";
 
 export interface RowData {

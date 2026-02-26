@@ -1,6 +1,7 @@
 import React from "react";
 import { format } from "date-fns";
 import { Search, Download, ChevronDown, CalendarDaysIcon } from "lucide-react";
+import { Search, Download, ChevronDown, CalendarDaysIcon } from "lucide-react";
 
 import {
   Table,
@@ -26,91 +27,28 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-
-export interface SalesRow {
-  date: string;
-  billing: string;
-  cashSales: number;
-  cashSR: string;
-  cashTotal: number;
-  creditSales: number;
-  creditSR: string;
-  creditTotal: number;
-  total: number;
-  items: number;
-  avgItems: number;
-  qty: number;
-  avgQty: number;
-  bills: number;
-}
-
-const salesData: SalesRow[] = [
+import { salesData } from "@/mockdata";
+import ListTable from "@/components/DynamicListTable";
+import DynamicListTable from "@/components/DynamicListTable";
+import type { Column, SalesData } from "@/types/type";
+const columns: Column<SalesData>[] = [
+  { header: "Date", accessor: "date" },
   {
-    date: "10-12-2024",
-    billing: "A012968 - A013000",
-    cashSales: 126.08,
-    cashSR: "-",
-    cashTotal: 126.08,
-    creditSales: 126.08,
-    creditSR: "-",
-    creditTotal: 126.08,
-    total: 252.16,
-    items: 47,
-    avgItems: 2,
-    qty: 296,
-    avgQty: 10,
-    bills: 30,
+    header: "Cash Sales",
+    accessor: "cashSales",
+    cell: (val: number) => val.toFixed(2),
+    footer: (data) =>
+      data.reduce((sum, row) => sum + row.cashSales, 0).toFixed(2),
   },
   {
-    date: "10-12-2024",
-    billing: "A012968 - A013000",
-    cashSales: 126.08,
-    cashSR: "-",
-    cashTotal: 126.08,
-    creditSales: 126.08,
-    creditSR: "-",
-    creditTotal: 126.08,
-    total: 252.16,
-    items: 47,
-    avgItems: 2,
-    qty: 296,
-    avgQty: 10,
-    bills: 30,
-  },
-  {
-    date: "10-12-2024",
-    billing: "A012968 - A013000",
-    cashSales: 126.08,
-    cashSR: "-",
-    cashTotal: 126.08,
-    creditSales: 126.08,
-    creditSR: "-",
-    creditTotal: 126.08,
-    total: 252.16,
-    items: 47,
-    avgItems: 2,
-    qty: 296,
-    avgQty: 10,
-    bills: 30,
-  },
-  {
-    date: "10-12-2024",
-    billing: "A012968 - A013000",
-    cashSales: 126.08,
-    cashSR: "-",
-    cashTotal: 126.08,
-    creditSales: 126.08,
-    creditSR: "-",
-    creditTotal: 126.08,
-    total: 252.16,
-    items: 47,
-    avgItems: 2,
-    qty: 296,
-    avgQty: 10,
-    bills: 30,
+    header: "Total",
+    accessor: "total",
+    cell: (val: number) => (
+      <span className="font-bold text-blue-600">{val.toFixed(2)}</span>
+    ),
+    footer: (data) => data.reduce((sum, row) => sum + row.total, 0).toFixed(2),
   },
 ];
-
 const SaleSummery: React.FC = () => {
   const [fromDate, setFromDate] = React.useState<Date | undefined>(new Date());
   const [toDate, setToDate] = React.useState<Date | undefined>(new Date());
@@ -138,6 +76,17 @@ const SaleSummery: React.FC = () => {
       bills: 0,
     },
   );
+
+  const data: SalesData[] = [
+    {
+      date: "2023-10-01",
+      billing: "B123",
+      cashSales: 500.5,
+      cashSR: 0,
+      cashTotal: 500.5,
+      total: 500.5,
+    },
+  ];
 
   return (
     <div className="bg-muted/40 p-6 rounded-xl">

@@ -3,7 +3,7 @@ import {
   PurchaseTable,
   createEmptyPurchaseRow,
 } from "./components/PurchaseTable";
-import { TotalBilling } from "./components/TotalBilling";
+import TotalBilling  from "@/components/TotalBilling";
 import { AddProductDialog } from "./components/AddProductDialog";
 import type { RowData } from "@/types/type";
 import { Button } from "@/components/ui/button";
@@ -185,11 +185,24 @@ function PurchasePage() {
         handlePrint={handlePrint}
       />
 
-      <TotalBilling {...totals} onSubmit={handleSubmit} />
-
       <AddProductDialog
         open={isAddProductOpen}
         onOpenChange={setIsAddProductOpen}
+      />
+      {/* <TotalBilling
+        totalItems={totals.totalItems}
+        totalQty={totals.totalQty}
+        mrpValue={totals.mrpValue}
+        discount={totals.discount}
+        invoiceValue={totals.invoiceValue}
+        onSubmit={handleSubmit}
+      /> */}
+       <TotalBilling
+        Total_Items={totals.totalItems}
+        Invoice_Value={totals.invoiceValue}
+        Discount={totals.discount +"%"}
+        MRP_Value={totals.mrpValue}
+        Total_Qty={totals.totalQty}
       />
     </div>
   );
