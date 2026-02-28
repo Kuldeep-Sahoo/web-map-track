@@ -89,3 +89,60 @@ export interface PurchaseData {
   creditTotal: number;
   totalPurchase: number;
 }
+
+export type BillType = "Cash" | "Credit";
+
+export interface SaleRow {
+  id: number;
+  date: string;
+  bill: string;
+  mobile: string;
+  name: string;
+  payType: BillType;
+  billValue: number;
+}
+
+export interface ProductRow {
+  id: number;
+  product: string;
+  image: string;
+  pack: string;
+  rate: number;
+  qty: number;
+  tab: number;
+  mrp: number;
+  discount: number;
+  batch: string; // Added Batch
+  exp: string; // Added Exp
+  hsn: string; // Added HSN
+  sgst: number; // Added SGST
+  cgst: number; // Added CGST
+}
+
+
+export interface PurchaseEntry {
+  id: number;
+  entryNo: string;
+  partyName: string;
+  date: string;
+  payType: BillType;
+  amount: number;
+  modified: string;
+  modifiedBy: string;
+}
+
+export interface PurchaseProductRow {
+  id: number;
+  product: string;
+  image: string;
+  pack: string;
+  batch: string;
+  exp: string;
+  qty: number;
+  rate: number;
+  free: number;
+  mrp: number;
+  hsn: string;
+  gst: number;
+  discount: number;
+}

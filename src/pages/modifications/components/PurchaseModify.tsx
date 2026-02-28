@@ -28,39 +28,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
 import TotalBilling from "@/components/TotalBilling";
-
-/* ================= TYPES ================= */
-
-type BillType = "Cash" | "Credit";
-
-// Matches the "Purchase List" screenshot columns
-interface PurchaseEntry {
-  id: number;
-  entryNo: string;
-  partyName: string;
-  date: string;
-  payType: BillType;
-  amount: number;
-  modified: string;
-  modifiedBy: string;
-}
-
-interface ProductRow {
-  id: number;
-  product: string;
-  image: string;
-  pack: string;
-  batch: string;
-  exp: string;
-  qty: number;
-  rate: number;
-  free: number;
-  mrp: number;
-  hsn: string;
-  gst: number;
-  discount: number;
-}
-
+import type { ProductRow, PurchaseEntry, PurchaseProductRow } from "@/types/type";
 
 const dummyPurchases: PurchaseEntry[] = [
   {
@@ -115,7 +83,7 @@ const dummyPurchases: PurchaseEntry[] = [
   },
 ];
 
-const dummyProducts: ProductRow[] = [
+const dummyProducts: PurchaseProductRow[] = [
   {
     id: 1,
     product: "TELSARTAN AVM TAB",
@@ -136,7 +104,7 @@ const dummyProducts: ProductRow[] = [
     id: 2,
     product: "OTRIVIN ADVANCE",
     image:
-      "https://onemg.gumlet.io/l_watermark_346,w_480,h_480/a_ignore,w_480,h_480,c_fit,q_auto,f_auto/cropped/mp2w6x1g1j5w4j1w4j1w.jpg",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXnJAbhL9nlViJJTfngOT2DCfU0HGibfJn3A&s",
     pack: "10'S",
     batch: "3235",
     exp: "8/26",
@@ -219,7 +187,7 @@ const dummyProducts: ProductRow[] = [
 const PurchaseModify = () => {
   const [selectedPurchase, setSelectedPurchase] =
     useState<PurchaseEntry | null>(null);
-  const [products, setProducts] = useState<ProductRow[]>(dummyProducts);
+  const [products, setProducts] = useState<PurchaseProductRow[]>(dummyProducts);
 
   /* -------- FILTER STATES -------- */
 
@@ -398,7 +366,7 @@ const PurchaseModify = () => {
                   <TableCell className="">{row.partyName}</TableCell>
                   <TableCell className="">{row.date}</TableCell>
                   <TableCell className="">{row.payType}</TableCell>
-                  <TableCell className="py-3">
+                  <TableCell className="py-1">
                     {row.amount.toFixed(2)}
                   </TableCell>
                   <TableCell className="">{row.modified}</TableCell>
