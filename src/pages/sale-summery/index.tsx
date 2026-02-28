@@ -1,6 +1,18 @@
-import React from "react";
-import { format } from "date-fns";
-import { Search, Download, ChevronDown, CalendarDaysIcon } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import {
+  format,
+  parse,
+  isWithinInterval,
+  startOfDay,
+  endOfDay,
+} from "date-fns";
+import {
+  Search,
+  Download,
+  ChevronDown,
+  CalendarDaysIcon,
+  X,
+} from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -24,6 +36,7 @@ import type { Column, SalesData } from "@/types/type";
 const formatCurrency = (val: number) => val.toFixed(2);
 const sumField = (data: SalesData[], key: keyof SalesData) =>
   data.reduce((sum, row) => sum + (row[key] as number), 0).toFixed(2);
+
 const columns: Column<SalesData>[] = [
   { header: "Date", accessor: "date" },
   {
@@ -90,37 +103,17 @@ const columns: Column<SalesData>[] = [
     footer: (data) => data.reduce((sum, row) => sum + row.bills, 0),
   },
 ];
+
 const SaleSummery: React.FC = () => {
-  const [fromDate, setFromDate] = React.useState<Date | undefined>(new Date());
-  const [toDate, setToDate] = React.useState<Date | undefined>(new Date());
+  // --- States ---
+  const [searchTerm, setSearchTerm] = useState("");
+  const [fromDate, setFromDate] = useState<Date | undefined>(undefined);
+  const [toDate, setToDate] = useState<Date | undefined>(undefined);
 
-  // const totals = salesData.reduce(
-  //   (acc, row) => {
-  //     acc.cashSales += row.cashSales;
-  //     acc.cashTotal += row.cashTotal;
-  //     acc.creditSales += row.creditSales;
-  //     acc.creditTotal += row.creditTotal;
-  //     acc.total += row.total;
-  //     acc.items += row.items;
-  //     acc.qty += row.qty;
-  //     acc.bills += row.bills;
-  //     return acc;
-  //   },
-  //   {
-  //     cashSales: 0,
-  //     cashTotal: 0,
-  //     creditSales: 0,
-  //     creditTotal: 0,
-  //     total: 0,
-  //     items: 0,
-  //     qty: 0,
-  //     bills: 0,
-  //   },
-  // );
-
+  // --- Static Data ---
   const data: SalesData[] = [
     {
-      date: "01-10-2023",
+      date: "01-10-2026",
       cashSales: 500.5,
       cashSR: 0.0,
       cashTotal: 500.5,
@@ -135,7 +128,7 @@ const SaleSummery: React.FC = () => {
       bills: 2,
     },
     {
-      date: "02-10-2023",
+      date: "02-10-2026",
       cashSales: 1250.75,
       cashSR: 50.0,
       cashTotal: 1200.75,
@@ -150,7 +143,7 @@ const SaleSummery: React.FC = () => {
       bills: 4,
     },
     {
-      date: "03-10-2023",
+      date: "03-10-2026",
       cashSales: 890.0,
       cashSR: 15.25,
       cashTotal: 874.75,
@@ -165,7 +158,7 @@ const SaleSummery: React.FC = () => {
       bills: 3,
     },
     {
-      date: "04-10-2023",
+      date: "04-10-2026",
       cashSales: 2100.0,
       cashSR: 0.0,
       cashTotal: 2100.0,
@@ -180,7 +173,7 @@ const SaleSummery: React.FC = () => {
       bills: 5,
     },
     {
-      date: "05-10-2023",
+      date: "05-10-2026",
       cashSales: 420.25,
       cashSR: 20.25,
       cashTotal: 400.0,
@@ -195,7 +188,7 @@ const SaleSummery: React.FC = () => {
       bills: 2,
     },
     {
-      date: "06-10-2023",
+      date: "06-10-2026",
       cashSales: 1575.6,
       cashSR: 0.0,
       cashTotal: 1575.6,
@@ -211,21 +204,47 @@ const SaleSummery: React.FC = () => {
     },
   ];
 
+  const filteredData = useMemo(() => {
+    return data.filter((item) => {
+      const matchesSearch =
+        item.date.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.total.toString().includes(searchTerm);
+
+      let matchesDate = true;
+      if (fromDate || toDate) {
+        const itemDate = parse(item.date, "dd-MM-yyyy", new Date());
+
+        const start = fromDate ? startOfDay(fromDate) : new Date(0);
+        const end = toDate ? endOfDay(toDate) : new Date(8640000000000000);
+
+        matchesDate = isWithinInterval(itemDate, { start, end });
+      }
+
+      return matchesSearch && matchesDate;
+    });
+  }, [searchTerm, fromDate, toDate]);
+
+  const handleReset = () => {
+    setSearchTerm("");
+    setFromDate(undefined);
+    setToDate(undefined);
+  };
+
   return (
     <div className="bg-muted/40 p-6 rounded-xl">
       <Card className="border shadow-sm">
         <CardContent className="p-6 space-y-6">
-          {/* 🔹 FILTER BAR */}
           <div className="flex items-center justify-between flex-wrap gap-4">
-            {/* LEFT */}
             <div className="flex items-center gap-4 flex-wrap">
               {/* Search */}
               <div className="relative w-64">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search..."
+                  placeholder="Search date or total..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-9 rounded-lg border-gray-300 focus-visible:ring-[#00a8ad]"
-                />{" "}
+                />
               </div>
 
               {/* FROM DATE */}
@@ -277,9 +296,21 @@ const SaleSummery: React.FC = () => {
                   />
                 </PopoverContent>
               </Popover>
+
+              {/* Reset Button */}
+              {(searchTerm || fromDate || toDate) && (
+                <Button
+                  variant="ghost"
+                  onClick={handleReset}
+                  className="h-9 px-2 text-muted-foreground hover:text-destructive cursor-pointer"
+                >
+                  <X className="h-4 w-4 mr-1" />
+                  Clear
+                </Button>
+              )}
             </div>
 
-            {/* RIGHT - Download Dropdown */}
+            {/* RIGHT - Download */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button className="bg-[#00a8ad] hover:bg-[#00959a] text-white gap-2">
@@ -295,9 +326,12 @@ const SaleSummery: React.FC = () => {
             </DropdownMenu>
           </div>
 
-          {/* 🔹 TABLE */}
           <div className="rounded-md border overflow-x-auto">
-            <DynamicListTable columns={columns} data={data} showFooter={true} />
+            <DynamicListTable
+              columns={columns}
+              data={filteredData}
+              showFooter={true}
+            />
           </div>
         </CardContent>
       </Card>

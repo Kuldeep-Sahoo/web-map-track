@@ -27,6 +27,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
+import TotalBilling from "@/components/TotalBilling";
 
 /* ================= TYPES ================= */
 
@@ -40,28 +41,26 @@ interface PurchaseEntry {
   date: string;
   payType: BillType;
   amount: number;
-  modified: string; // e.g., "1", "2", or "-"
-  modifiedBy: string; // e.g., "Admin", "User1"
+  modified: string;
+  modifiedBy: string;
 }
 
-// Matches the "Purchase Edit" screenshot columns
 interface ProductRow {
   id: number;
   product: string;
   image: string;
   pack: string;
-  batch: string; // Specific to Purchase
-  exp: string; // Specific to Purchase
+  batch: string;
+  exp: string;
   qty: number;
   rate: number;
-  free: number; // Replaced "Tab" with "Free" based on screenshot
+  free: number;
   mrp: number;
   hsn: string;
-  gst: number; // Combined GST based on screenshot
+  gst: number;
   discount: number;
 }
 
-/* ================= DUMMY DATA ================= */
 
 const dummyPurchases: PurchaseEntry[] = [
   {
@@ -263,7 +262,29 @@ const PurchaseModify = () => {
   // };
 
   /* ================= RETURN ================= */
+  const totals = useMemo(() => {
+    return products.reduce(
+      (acc, p) => {
+        const lineTotal = p.rate * p.qty;
+        const discountAmt = (lineTotal * p.discount) / 100;
+        const taxAmt = ((lineTotal - discountAmt) * p.gst) / 100;
 
+        acc.Total_Items += 1;
+        acc.Total_Qty += p.qty;
+        acc.MRP_Value += p.mrp * p.qty;
+        acc.Discount += discountAmt;
+        acc.Invoice_Value += lineTotal - discountAmt + taxAmt;
+        return acc;
+      },
+      {
+        Total_Items: 0,
+        Total_Qty: 0,
+        MRP_Value: 0,
+        Discount: 0,
+        Invoice_Value: 0,
+      },
+    );
+  }, [products]);
   return (
     <div className="space-y-6 font-sans">
       {/* ================= FILTER SECTION ================= */}
@@ -332,7 +353,6 @@ const PurchaseModify = () => {
           />
         </div>
 
-
         {/* Bill Type */}
         <div className="flex gap-4 justify-between items-center">
           <label className="text-sm min-w-fit text-[#00a8ad] font-bold">
@@ -356,52 +376,36 @@ const PurchaseModify = () => {
 
       {!selectedPurchase ? (
         /* ================= LIST VIEW (MATCHING IMAGE 2) ================= */
-        <div className="bg-white rounded-lg border shadow-sm mt-6">
+        <div className="">
           <Table>
             <TableHeader>
-              <TableRow className="bg-[#00a8ad] hover:bg-[#00a8ad] border-none">
-                <TableHead className="font-bold text-white h-10">
-                  Entry No.
-                </TableHead>
-                <TableHead className="font-bold text-white h-10">
-                  Party Name
-                </TableHead>
-                <TableHead className="font-bold text-white h-10">
-                  Date
-                </TableHead>
-                <TableHead className="font-bold text-white h-10">
-                  Pay Type
-                </TableHead>
-                <TableHead className="font-bold text-white h-10">
-                  Amount
-                </TableHead>
-                <TableHead className="font-bold text-white h-10">
-                  Modified
-                </TableHead>
-                <TableHead className="font-bold text-white h-10">
-                  Modified By
-                </TableHead>
-                <TableHead className="font-bold text-white h-10">
-                  Actions
-                </TableHead>
+              <TableRow className="">
+                <TableHead className="">Entry No.</TableHead>
+                <TableHead className="">Party Name</TableHead>
+                <TableHead className="">Date</TableHead>
+                <TableHead className="">Pay Type</TableHead>
+                <TableHead className="">Amount</TableHead>
+                <TableHead className="">Modified</TableHead>
+                <TableHead className="">Modified By</TableHead>
+                <TableHead className="">Actions</TableHead>
               </TableRow>
             </TableHeader>
 
             <TableBody>
               {filteredData.map((row) => (
                 <TableRow key={row.id} className="border-b hover:bg-gray-50">
-                  <TableCell className="py-3">{row.entryNo}</TableCell>
-                  <TableCell className="py-3">{row.partyName}</TableCell>
-                  <TableCell className="py-3">{row.date}</TableCell>
-                  <TableCell className="py-3">{row.payType}</TableCell>
+                  <TableCell className="">{row.entryNo}</TableCell>
+                  <TableCell className="">{row.partyName}</TableCell>
+                  <TableCell className="">{row.date}</TableCell>
+                  <TableCell className="">{row.payType}</TableCell>
                   <TableCell className="py-3">
                     {row.amount.toFixed(2)}
                   </TableCell>
-                  <TableCell className="py-3">{row.modified}</TableCell>
-                  <TableCell className="py-3">{row.modifiedBy}</TableCell>
+                  <TableCell className="">{row.modified}</TableCell>
+                  <TableCell className="">{row.modifiedBy}</TableCell>
                   <TableCell className="py-3">
                     <div
-                      className="h-8 w-8 rounded border border-green-500 flex items-center justify-center cursor-pointer hover:bg-green-50"
+                      className="h-8 w-8   flex items-center justify-center cursor-pointer hover:bg-green-50"
                       onClick={() => setSelectedPurchase(row)}
                     >
                       <Edit className="h-4 w-4 text-green-600" />
@@ -431,7 +435,7 @@ const PurchaseModify = () => {
               variant="ghost"
               size="sm"
               onClick={() => setSelectedPurchase(null)}
-              className="text-xs text-gray-400 hover:text-gray-600"
+              className="text-xs text-gray-400 hover:text-gray-600 cursor-pointer"
             >
               Close
             </Button>
@@ -583,6 +587,13 @@ const PurchaseModify = () => {
               </Button>
             </div>
           </div>
+          <TotalBilling
+            Total_Items={totals.Total_Items}
+            Total_Qty={totals.Total_Qty.toFixed(1)} // Format if you allow partial tabs
+            MRP_Value={totals.MRP_Value.toFixed(2)}
+            Discount={totals.Discount.toFixed(2)}
+            Invoice_Value={totals.Invoice_Value.toFixed(2)}
+          />
         </div>
       )}
     </div>
