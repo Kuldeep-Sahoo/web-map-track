@@ -29,37 +29,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
 import TotalBilling from "@/components/TotalBilling";
+import type { ProductRow, SaleRow } from "@/types/type";
 
-/* ================= TYPES ================= */
-
-type BillType = "Cash" | "Credit";
-
-interface SaleRow {
-  id: number;
-  date: string;
-  bill: string;
-  mobile: string;
-  name: string;
-  payType: BillType;
-  billValue: number;
-}
-
-interface ProductRow {
-  id: number;
-  product: string;
-  image: string;
-  pack: string;
-  rate: number;
-  qty: number;
-  tab: number; // Added Tab field
-  mrp: number;
-  discount: number;
-  batch: string; // Added Batch
-  exp: string; // Added Exp
-  hsn: string; // Added HSN
-  sgst: number; // Added SGST
-  cgst: number; // Added CGST
-}
 
 /* ================= DUMMY DATA ================= */
 
@@ -106,7 +77,7 @@ const dummyProducts: ProductRow[] = [
     id: 2,
     product: "OTRIVIN ADVANCE",
     image:
-      "https://onemg.gumlet.io/l_watermark_346,w_480,h_480/a_ignore,w_480,h_480,c_fit,q_auto,f_auto/cropped/mp2w6x1g1j5w4j1w4j1w.jpg",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXnJAbhL9nlViJJTfngOT2DCfU0HGibfJn3A&s",
     pack: "10'S",
     rate: 50.0,
     qty: 1,
@@ -410,8 +381,8 @@ const SaleModify = () => {
               size="sm"
               onClick={() => setSelectedSale(null)}
               className="text-xs text-gray-400 hover:text-gray-600 cursor-pointer"
-              >
-                <ArrowBigLeft/>
+            >
+              <ArrowBigLeft />
               Close
             </Button>
           </div>
