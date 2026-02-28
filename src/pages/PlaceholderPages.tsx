@@ -15,7 +15,7 @@ const Page = ({ name }: { name: string }) => (
 //as for now i have not designed the pages so for dummy iam creating a page and component to show or identityfy the perticular page .please dont remove this
 export const Dashboard = () => <Page name="Dashboard" />;
 
-export const Purchase = () => <Page name="Purchase" />;
+
 export const DayBook = () => <Page name="Day Book" />;
 export const Modifications = () => <ModificationsUI />;
 export const SaleSummary = () => <SaleSummery/>
@@ -24,4 +24,4 @@ export const LedgerAccount = () => <Page name="Ledger Account" />;
 export const Status = () => <Page name="Status" />;
 export const BillTagging = () => <Page name="Bill Tagging" />;
 export const Analysis = () => <Page name="Analysis" />;
-export const Reports = () => <Page name="Reports" />;
+

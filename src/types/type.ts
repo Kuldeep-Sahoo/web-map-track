@@ -89,3 +89,57 @@ export interface PurchaseData {
   creditTotal: number;
   totalPurchase: number;
 }
+
+export interface ReportData {
+  date: string;
+  bill: string;
+  pMobileNo: string;
+  pName: string;
+  payType: string;
+  billValue: number;
+  taxable: number;
+  tax: number;
+  taxFree: number;
+}
+
+export interface SummaryReportData {
+  date: string;
+  day: string;
+  billing: string;
+  billValue: number;
+  salesAmount: number;
+  tax: number;
+  taxFree: number;
+}
+
+export interface GrossProfitReportData {
+  date: string;
+  day: string;
+  salesAmount: number;
+  cost: number;
+  grossProfit: number;
+  profitPercentage: string;
+}
+
+export interface GrossProfitDetailedReportData {
+  date: string;
+  bill: string;
+  pMobileNo: string;
+  pName: string;
+  billValue: number;
+  cost: number;
+  grossProfit: number;
+  profitPercentage: string;
+}
+
+export interface StockStatusReportData {
+  description: string;
+  batchNo: string;
+  pack: string;
+  purchasedQty: number;
+  soldQty: number;
+  stockLeft: number;
+  leftStockValue: number;
+}
+
+
