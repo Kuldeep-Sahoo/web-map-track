@@ -4,7 +4,7 @@ import med3 from "@/assets/medicines/2a04902a529a4b341599357b5727e37ddcce41ff.pn
 import med4 from "@/assets/medicines/67a58f71009dd94ea6367fefdc39ee0a2a31fb9e.png";
 import med5 from "@/assets/medicines/af2266ee50d78375c1c8a67fc550e1d82125e6d7.png";
 import med6 from "@/assets/medicines/f016adf7e1ceaedc028a66c1d7e68a6bc78013b5.png";
-import type { SalesData, SalesRow } from "./types/type";
+import type {  SalesRow } from "./types/type";
 // import type { Column } from "./components/DynamicListTable";
 export const PREDEFINED_PRODUCTS = [
   {

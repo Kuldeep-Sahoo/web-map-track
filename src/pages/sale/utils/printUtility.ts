@@ -1,4 +1,4 @@
-import type { RowData } from "../index";
+import type { RowData } from "@/types/type";
 
 export const generatePrintableBill = (rows: RowData[], totals: any, avgDiscount: string) => {
     const activeRows = rows.filter(row => row.productName);

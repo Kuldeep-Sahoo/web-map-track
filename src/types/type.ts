@@ -143,3 +143,21 @@ export interface StockStatusReportData {
 }
 
 
+export interface RowData {
+  id: string;
+  productName: string;
+  productImage: string;
+  pack: string;
+  packSize: number;
+  tab: number;
+  batch: string;
+  exp: string;
+  mrpS: string;
+  qty: number;
+  mrp: string;
+  dis: string;
+  hsn: string;
+  sgst: string;
+  cgst: string;
+  amount: string;
+}

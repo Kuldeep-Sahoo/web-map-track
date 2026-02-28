@@ -17,7 +17,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+// import { cn } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
 import {
   DropdownMenu,
@@ -410,10 +410,10 @@ function Reports() {
   return (
     <div className="flex flex-col gap-6 p-6">
       {/* 🔹 HEADER */}
-      <div>
+      {/* <div>
         <h1 className="text-2xl font-bold text-[#00a8ad]">Reports</h1>
         <p className="text-sm font-semibold text-[#f59e0b]">Report Details</p>
-      </div>
+      </div> */}
 
       <Tabs defaultValue="sale" className="w-full">
         {/* 🔹 TAB BUTTONS */}

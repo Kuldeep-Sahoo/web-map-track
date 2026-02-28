@@ -1,6 +1,5 @@
-import React from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
-import type { DynamicListTableProps, Column } from "@/types/type";
+import type { DynamicListTableProps } from "@/types/type";
 
 
 function DynamicListTable<T>({ columns, data, showFooter = false }: DynamicListTableProps<T>) {
