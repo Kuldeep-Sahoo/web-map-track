@@ -61,10 +61,10 @@ function PurchasePage() {
     };
   }, [rows]);
 
-  const handleSubmit = () => {
-    console.log("Submitting purchase data:", rows);
-    // Add submission logic here
-  };
+  // const handleSubmit = () => {
+  //   console.log("Submitting purchase data:", rows);
+  //   // Add submission logic here
+  // };
 
   const handlePrint = () => {
     generatePrintableBill(rows, totals, "0.00");

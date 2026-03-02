@@ -4,43 +4,8 @@ import SalesTable from "./components/SalesTable";
 import TotalBilling from "@/components/TotalBilling";
 import { generatePrintableBill } from "./utils/printUtility";
 
-export interface RowData {
-  id: string;
-  productName: string;
-  productImage: string;
-  pack: string;
-  packSize: number;
-  tab: number;
-  batch: string;
-  exp: string;
-  mrpS: string;
-  qty: number;
-  mrp: string;
-  dis: string;
-  hsn: string;
-  sgst: string;
-  cgst: string;
-  amount: string;
-}
-
-export const createEmptyRow = (): RowData => ({
-  id: Math.random().toString(36).substr(2, 9),
-  productName: "",
-  productImage: "",
-  pack: "",
-  packSize: 0,
-  tab: 0,
-  batch: "",
-  exp: "",
-  mrpS: "0.00",
-  qty: 0,
-  mrp: "0.00",
-  dis: "10.00",
-  hsn: "",
-  sgst: "0.00",
-  cgst: "0.00",
-  amount: "0.00",
-});
+import type { RowData } from "@/types/type";
+import { createEmptyRow } from "./components/SalesTable";
 
 function Sale() {
   const [rows, setRows] = useState<RowData[]>(
@@ -146,3 +111,4 @@ function Sale() {
 }
 
 export default Sale;
+
