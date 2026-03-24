@@ -13,7 +13,7 @@ import {
   CalendarDaysIcon,
   X,
 } from "lucide-react";
-
+import { exportToExcel } from "../sale/utils/exportToExcel";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -191,6 +191,26 @@ const PurchaseSummery: React.FC = () => {
     setFromDate(undefined);
     setToDate(undefined);
   };
+  const handleExcelDownload = () => {
+    if (filteredData.length === 0) {
+      alert("No data available to export");
+      return;
+    }
+
+    // Format data properly for Excel
+    const formattedData = filteredData.map((row) => ({
+      Date: row.date,
+      "Cash Purchase": row.cashPurchase.toFixed(2),
+      "Cash P/R": row.cashPR.toFixed(2),
+      "Cash Total": row.cashTotal.toFixed(2),
+      "Credit Purchase": row.creditPurchase.toFixed(2),
+      "Credit P/R": row.creditPR.toFixed(2),
+      "Credit Total": row.creditTotal.toFixed(2),
+      "Total Purchase": row.totalPurchase.toFixed(2),
+    }));
+
+    exportToExcel(formattedData, "Purchase-Summary");
+  };
 
   return (
     <div className="bg-muted/40 p-6 rounded-xl">
@@ -276,14 +296,17 @@ const PurchaseSummery: React.FC = () => {
             {/* RIGHT - DOWNLOAD */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button className="bg-[#00a8ad] hover:bg-[#00959a] text-white gap-2">
+                <Button
+                  className="bg-[#00a8ad] hover:bg-[#00959a] text-white gap-2"
+                  
+                >
                   <Download className="h-4 w-4" />
                   Download
                   <ChevronDown className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem>Download Excel</DropdownMenuItem>
+                <DropdownMenuItem onClick={handleExcelDownload}>Download Excel</DropdownMenuItem>
                 <DropdownMenuItem>Download PDF</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

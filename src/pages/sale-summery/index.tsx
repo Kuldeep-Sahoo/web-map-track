@@ -13,7 +13,7 @@ import {
   CalendarDaysIcon,
   X,
 } from "lucide-react";
-
+import { exportToExcel } from "@/pages/sale/utils/exportToExcel";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -229,6 +229,47 @@ const SaleSummery: React.FC = () => {
     setFromDate(undefined);
     setToDate(undefined);
   };
+  const handleExcelDownload = () => {
+    if (filteredData.length === 0) {
+      alert("No data available to export");
+      return;
+    }
+
+    const formattedData = filteredData.map((row) => ({
+      Date: row.date,
+      "Cash Sales": row.cashSales.toFixed(2),
+      "Cash S.R": row.cashSR.toFixed(2),
+      "Cash Total": row.cashTotal.toFixed(2),
+      "Credit Sales": row.creditSales.toFixed(2),
+      "Credit S.R": row.creditSR.toFixed(2),
+      "Credit Total": row.creditTotal.toFixed(2),
+      Total: row.total.toFixed(2),
+      Items: row.items,
+      "Avg Items": row.avgItems.toFixed(2),
+      Qty: row.qty,
+      "Avg Qty": row.avgQty.toFixed(2),
+      Bills: row.bills,
+    }));
+
+    // Add footer totals row (like shadcn table footer)
+    const totalsRow = {
+      Date: "TOTAL",
+      "Cash Sales": sumField(filteredData, "cashSales"),
+      "Cash S.R": sumField(filteredData, "cashSR"),
+      "Cash Total": sumField(filteredData, "cashTotal"),
+      "Credit Sales": sumField(filteredData, "creditSales"),
+      "Credit S.R": sumField(filteredData, "creditSR"),
+      "Credit Total": sumField(filteredData, "creditTotal"),
+      Total: sumField(filteredData, "total"),
+      Items: filteredData.reduce((sum, row) => sum + row.items, 0),
+      "Avg Items": "",
+      Qty: filteredData.reduce((sum, row) => sum + row.qty, 0),
+      "Avg Qty": "",
+      Bills: filteredData.reduce((sum, row) => sum + row.bills, 0),
+    };
+
+    exportToExcel([...formattedData, totalsRow], "Sale-Summary");
+  };
 
   return (
     <div className="bg-muted/40 p-6 rounded-xl">
@@ -320,7 +361,7 @@ const SaleSummery: React.FC = () => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem>Download Excel</DropdownMenuItem>
+                <DropdownMenuItem onClick={handleExcelDownload}>Download Excel</DropdownMenuItem>
                 <DropdownMenuItem>Download PDF</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -340,3 +381,4 @@ const SaleSummery: React.FC = () => {
 };
 
 export default SaleSummery;
+// Note: The exportToExcel function is a utility that converts the provided data into an Excel file and triggers a download. The implementation of this function is not shown here, but it typically uses a library like SheetJS (xlsx) to create the Excel file on the client side.
