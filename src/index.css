@@ -116,6 +116,60 @@ body {
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Medisoft Custom Colors */
+  --color-on-secondary-container: #631800;
+  --color-tertiary-fixed-dim: #ffb59c;
+  --color-surface-container: #e9efed;
+  --color-on-tertiary-container: #681f02;
+  --color-secondary: #ac3509;
+  --color-outline: #6c7a77;
+  --color-on-error-container: #93000a;
+  --color-background-medisoft: #f4fbf8;
+  --color-tertiary: #9b4424;
+  --color-surface: #f4fbf8;
+  --color-on-surface-variant: #3c4947;
+  --color-on-tertiary-fixed-variant: #7c2d0f;
+  --color-tertiary-container: #ef845f;
+  --color-surface-container-high: #e3eae7;
+  --color-secondary-fixed: #ffdbd0;
+  --color-error-container: #ffdad6;
+  --color-on-tertiary: #ffffff;
+  --color-on-error: #ffffff;
+  --color-on-background: #161d1c;
+  --color-primary-fixed: #6ff8e6;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #eef5f2;
+  --color-secondary-container: #fe6f42;
+  --color-primary-medisoft: #006a61;
+  --color-inverse-on-surface: #ecf2f0;
+  --color-on-secondary-fixed: #3a0a00;
+  --color-primary-fixed-dim: #4edbca;
+  --color-on-primary-container: #004039;
+  --color-surface-variant: #dde4e1;
+  --color-primary-container: #00b5a5;
+  --color-on-primary: #ffffff;
+  --color-on-secondary: #ffffff;
+  --color-error: #ba1a1a;
+  --color-surface-tint: #006a61;
+  --color-surface-container-highest: #dde4e1;
+  --color-secondary-fixed-dim: #ffb59f;
+  --color-on-tertiary-fixed: #390c00;
+  --color-on-primary-fixed: #00201c;
+  --inverse-primary: #4edbca;
+  --on-secondary-fixed-variant: #852300;
+  --on-primary-fixed-variant: #005048;
+  --color-surface-dim: #d5dbd9;
+  --color-surface-bright: #f4fbf8;
+  --color-on-surface: #161d1c;
+  --color-tertiary-fixed: #ffdbd0;
+  --color-inverse-surface: #2b3230;
+  --color-outline-variant: #bbcac6;
+
+  /* Font Families */
+  --font-headline: "Manrope", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-label: "Inter", sans-serif;
 }
 
 .dark {
@@ -159,5 +213,14 @@ body {
 
   body {
     @apply bg-background text-foreground;
+  }
+
+  .bg-signature-gradient {
+    background: linear-gradient(135deg, #006a61 0%, #00b5a5 100%);
+  }
+
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px);
   }
 }
