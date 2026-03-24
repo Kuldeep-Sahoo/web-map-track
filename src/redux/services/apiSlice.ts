@@ -1,10 +1,9 @@
-// apiSlice.ts example
 import { createApi } from "@reduxjs/toolkit/query/react"
 import type { BaseQueryFn } from "@reduxjs/toolkit/query"
 import type { AxiosRequestConfig, AxiosError } from "axios"
 import axiosInstance from "@/axios/globalConfig"
-// import { logout } from "../features/auth/authSlice"
-// import { showToast } from "@/utils/toast"
+import { logout, setCredentials } from "../feature/auth/authSlice"
+import { showToast } from "@/utils/toast"
 
 const axiosBaseQuery =
   (): BaseQueryFn<
@@ -20,7 +19,9 @@ const axiosBaseQuery =
   > =>
   async ({ url, method, data, params, headers }, { getState, dispatch }) => {
     const token = (getState() as any).auth?.token;
+    const refreshToken = (getState() as any).auth?.refreshToken;
     const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
+    
     try {
       const finalHeaders: any = { ...authHeaders, ...headers };
       
@@ -40,6 +41,52 @@ const axiosBaseQuery =
       return { data: response.data };
     } catch (axiosError) {
       const err = axiosError as AxiosError;
+
+      // Handle 401 Unauthorized responses
+      if (err.response?.status === 401) {
+        // Try to refresh the token if we have a refresh token
+        if (refreshToken) {
+          try {
+            console.log('Attempting to refresh token...');
+            const refreshResponse = await axiosInstance({
+              url: "auth/refresh",
+              method: "POST",
+              data: { refreshToken },
+            });
+
+            if (refreshResponse.data.success && refreshResponse.data.token) {
+              const newToken = refreshResponse.data.token;
+              const user = (getState() as any).auth?.user;
+              
+              // Update Redux store with new token
+              dispatch(setCredentials({
+                user,
+                token: newToken,
+                refreshToken
+              }));
+
+              console.log('Token refreshed successfully, retrying original request...');
+              
+              // Retry the original request with the new token
+              const retryResponse = await axiosInstance({
+                url: url,
+                method,
+                data,
+                params,
+                headers: { ...headers, Authorization: `Bearer ${newToken}` },
+              });
+              return { data: retryResponse.data };
+            }
+          } catch (refreshError) {
+            console.error('Token refresh failed:', refreshError);
+          }
+        }
+        
+        // If refresh failed or no refresh token, logout user
+        console.log('Unauthorized access detected - logging out user');
+        showToast.warning("Session expired. Please login again.");
+        dispatch(logout());
+      }
 
       return {
         error: {

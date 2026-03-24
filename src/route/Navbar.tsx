@@ -1,7 +1,11 @@
 import { useLocation } from "react-router-dom";
-import { Search, Bell, ChevronDown } from "lucide-react";
+import { Search, Bell, ChevronDown, LogOut } from "lucide-react";
 import { Input } from "../components/ui/input";
 import { Button } from "../components/ui/button";
+import { useDispatch } from "react-redux";
+import { logout } from "../redux/feature/auth/authSlice";
+import { useState } from "react";
+import { useGetCurrentUserQuery } from "../redux/feature/auth/login.api";
 import userImage from "../assets/7717a1a0969941eaefb8d887a3d2861b4ba349fe.png";
 const routeBranding: Record<string, { title: string; subtitle: string }> = {
   "/": { title: "Dashboard", subtitle: "Overview and Statistics" },
@@ -40,6 +44,18 @@ const Navbar = () => {
   const location = useLocation();
   const path = location.pathname;
   const branding = routeBranding[path] || routeBranding["/"];
+  const dispatch = useDispatch();
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+  const { data: currentUserData, error, isLoading } = useGetCurrentUserQuery(undefined, {
+    skip: !token
+  });
+  const currentUser = currentUserData?.user;
+
+  const handleLogout = () => {
+    dispatch(logout());
+    setIsDropdownOpen(false);
+  };
 
   return (
     <nav className="flex items-center justify-between py-4 px-6 bg-white sticky top-0 z-10">
@@ -77,24 +93,42 @@ const Navbar = () => {
         </Button>
 
         {/* User Profile Section */}
-        <div className="flex items-center gap-3 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-100 cursor-pointer hover:bg-gray-100 transition-colors">
-          <div className="h-8 w-8 rounded-lg overflow-hidden bg-gray-200">
-            {/* Replace with actual image in production */}
-            <img
-              src={userImage}
-              alt="User"
-              className="h-full w-full object-cover"
-            />
+        <div className="relative">
+          <div 
+            className="flex items-center gap-3 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-100 cursor-pointer hover:bg-gray-100 transition-colors"
+            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+          >
+            <div className="h-8 w-8 rounded-lg overflow-hidden bg-gray-200">
+              {/* Replace with actual image in production */}
+              <img
+                src={userImage}
+                alt="User"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="flex flex-col -space-y-1">
+              <span className="text-sm font-semibold text-gray-800">
+                {isLoading ? 'Loading...' : currentUser?.um_username || 'Guest'}
+              </span>
+              <span className="text-[10px] text-gray-500 font-medium">
+                {isLoading ? '...' : currentUser?.um_role || 'User'}
+              </span>
+            </div>
+            <ChevronDown className="h-4 w-4 text-gray-400 ml-1" />
           </div>
-          <div className="flex flex-col -space-y-1">
-            <span className="text-sm font-semibold text-gray-800">
-              Mathias W.
-            </span>
-            <span className="text-[10px] text-gray-500 font-medium">
-              Store Manager
-            </span>
-          </div>
-          <ChevronDown className="h-4 w-4 text-gray-400 ml-1" />
+
+          {/* Dropdown Menu */}
+          {isDropdownOpen && (
+            <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </nav>

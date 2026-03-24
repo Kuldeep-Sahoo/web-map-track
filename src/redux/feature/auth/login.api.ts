@@ -9,8 +9,20 @@ export const loginApi = apiSlice.injectEndpoints({
         data: credentials,
       }),
     }),
+    getCurrentUser: builder.query({
+      query: () => ({
+        url: "auth/me",
+        method: "GET",
+      }),
+    }),
+    refreshToken: builder.mutation({
+      query: () => ({
+        url: "auth/refresh",
+        method: "POST",
+      }),
+    }),
   }),
   overrideExisting: false,
 });
 
-export const { useLoginMutation } = loginApi;
+export const { useLoginMutation, useGetCurrentUserQuery, useRefreshTokenMutation } = loginApi;
