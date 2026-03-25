@@ -112,6 +112,7 @@ const Navbar = () => {
               </span>
               <span className="text-[10px] text-gray-500 font-medium">
                 {isLoading ? '...' : currentUser?.um_email || 'User'}
+                
               </span>
             </div>
             <ChevronDown className="h-4 w-4 text-gray-400 ml-1" />
