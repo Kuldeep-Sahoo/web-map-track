@@ -14,7 +14,11 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { Upload, Send, Calendar as CalendarIcon } from "lucide-react";
+import { Upload, Send } from "lucide-react";
+import { useState, useRef } from "react";
+import { useCreateProductMutation, useUploadFileMutation } from "@/redux/feature/product/productApi";
+import { showToast } from "@/utils/toast";
+import type { ProductRequest } from "@/redux/feature/product/productApi";
 
 interface AddProductDialogProps {
     open: boolean;
@@ -25,6 +29,98 @@ export function AddProductDialog({
     open,
     onOpenChange,
 }: AddProductDialogProps) {
+    const [createProduct, { isLoading: isCreatingProduct }] = useCreateProductMutation();
+    const [uploadFile, { isLoading: isUploadingFile }] = useUploadFileMutation();
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [selectedFileName, setSelectedFileName] = useState<string>("");
+
+    const [formData, setFormData] = useState<ProductRequest>({
+        ip_sku: "",
+        ip_name: "",
+        ip_generic_name: "",
+        ip_description: "",
+        ip_category: "",
+        ip_hsn_code: "",
+        ip_gst_percent: 0,
+        ip_mrp: 0,
+        ip_barcode: "",
+        ip_is_batch_required: true,
+        ip_is_expiry_required: true,
+        ip_product_code: "",
+        ip_manufacturer: "",
+        ip_unit_of_measure: "",
+        ip_pack_size: "",
+        ip_image_url: "",
+    });
+
+    const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        setSelectedFileName(file.name);
+
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("folder", "ims/products");
+
+        try {
+            const uploadResult = await uploadFile(formData).unwrap() as any;
+            if (uploadResult.success) {
+                setFormData(prev => ({ ...prev, ip_image_url: uploadResult.data.key }));
+                showToast.success("File uploaded successfully");
+            }
+        } catch (error) {
+            showToast.error("Failed to upload file");
+            console.error("Upload error:", error);
+        }
+    };
+
+    const handleSubmit = async () => {
+        // Validate required fields
+        if (!formData.ip_name || !formData.ip_sku || !formData.ip_mrp) {
+            showToast.error("Please fill in all required fields");
+            return;
+        }
+
+        try {
+            const result = await createProduct(formData).unwrap() as any;
+            if (result.success) {
+                showToast.success("Product created successfully");
+                onOpenChange(false);
+                // Reset form
+                setFormData({
+                    ip_sku: "",
+                    ip_name: "",
+                    ip_generic_name: "",
+                    ip_description: "",
+                    ip_category: "",
+                    ip_hsn_code: "",
+                    ip_gst_percent: 0,
+                    ip_mrp: 0,
+                    ip_barcode: "",
+                    ip_is_batch_required: true,
+                    ip_is_expiry_required: true,
+                    ip_product_code: "",
+                    ip_manufacturer: "",
+                    ip_unit_of_measure: "",
+                    ip_pack_size: "",
+                    ip_image_url: "",
+                });
+                setSelectedFileName("");
+                if (fileInputRef.current) {
+                    fileInputRef.current.value = "";
+                }
+            }
+        } catch (error) {
+            showToast.error("Failed to create product");
+            console.error("Product creation error:", error);
+        }
+    };
+
+    const handleInputChange = (field: keyof ProductRequest, value: any) => {
+        setFormData(prev => ({ ...prev, [field]: value }));
+    };
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-w-3xl p-0 overflow-hidden border-none shadow-2xl rounded-2xl bg-white">
@@ -39,17 +135,28 @@ export function AddProductDialog({
                     {/* Image Upload Section */}
                     <div className="flex items-center gap-6 py-1">
                         <div className="flex items-center gap-4">
-                            <div className="flex items-center gap-3 border border-gray-200 rounded-full p-1 pr-6 bg-white cursor-pointer hover:bg-gray-50 transition-colors shadow-sm">
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="image/jpeg,image/jpg,image/png,image/avif"
+                                onChange={handleFileUpload}
+                                className="hidden"
+                            />
+                            <div 
+                                className="flex items-center gap-3 border border-gray-200 rounded-full p-1 pr-6 bg-white cursor-pointer hover:bg-gray-50 transition-colors shadow-sm"
+                                onClick={() => fileInputRef.current?.click()}
+                            >
                                 <div className="bg-[#FD8C8C] rounded-full p-2 flex items-center justify-center">
                                     <Upload className="h-4 w-4 text-white" />
                                 </div>
                                 <span className="text-[#4B4B4B] font-bold text-sm tracking-tight">
-                                    Upload Img
+                                    {selectedFileName || "Upload Img"}
                                 </span>
                             </div>
                             <span className="text-gray-400 text-xs font-semibold uppercase">
-                                JPEG/JPG/PNG
+                                JPEG/JPG/PNG/AVIF
                             </span>
+                            {isUploadingFile && <span className="text-teal-600 text-xs">Uploading...</span>}
                         </div>
                     </div>
 
@@ -57,19 +164,23 @@ export function AddProductDialog({
                         {/* Row 1 */}
                         <div className="space-y-1.5">
                             <label className="text-[#00B4A5] font-bold text-[13px] block">
-                                Name
+                                Name *
                             </label>
                             <Input
-                                defaultValue="DOLOKIND PLUS"
+                                value={formData.ip_name}
+                                onChange={(e) => handleInputChange("ip_name", e.target.value)}
+                                placeholder="Enter product name"
                                 className="w-full h-[38px] rounded-lg border-gray-200 text-sm focus-visible:ring-teal-500/30"
                             />
                         </div>
                         <div className="space-y-1.5">
                             <label className="text-[#00B4A5] font-bold text-[13px] block">
-                                Company Name
+                                Manufacturer
                             </label>
                             <Input
-                                defaultValue="DOLOKIND PLUS"
+                                value={formData.ip_manufacturer}
+                                onChange={(e) => handleInputChange("ip_manufacturer", e.target.value)}
+                                placeholder="Enter manufacturer name"
                                 className="w-full h-[38px] rounded-lg border-gray-200 text-sm focus-visible:ring-teal-500/30"
                             />
                         </div>
@@ -77,7 +188,7 @@ export function AddProductDialog({
                             <label className="text-[#00B4A5] font-bold text-[13px] block">
                                 Category
                             </label>
-                            <Select defaultValue="tablet">
+                            <Select value={formData.ip_category} onValueChange={(value) => handleInputChange("ip_category", value)}>
                                 <SelectTrigger className="w-full h-[38px] rounded-lg border-gray-200 text-sm focus:ring-teal-500/30 shadow-none">
                                     <SelectValue placeholder="Select Category" />
                                 </SelectTrigger>
@@ -85,125 +196,126 @@ export function AddProductDialog({
                                     <SelectItem value="tablet">Tablet</SelectItem>
                                     <SelectItem value="capsule">Capsule</SelectItem>
                                     <SelectItem value="syrup">Syrup</SelectItem>
+                                    <SelectItem value="injection">Injection</SelectItem>
+                                    <SelectItem value="ointment">Ointment</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
-                        <div className="space-y-1.5" /> {/* Empty slot for alignment */}
+                        <div className="space-y-1.5">
+                            <label className="text-[#00B4A5] font-bold text-[13px] block">
+                                SKU *
+                            </label>
+                            <Input
+                                value={formData.ip_sku}
+                                onChange={(e) => handleInputChange("ip_sku", e.target.value)}
+                                placeholder="Enter SKU"
+                                className="w-full h-[38px] rounded-lg border-gray-200 text-sm focus-visible:ring-teal-500/30"
+                            />
+                        </div>
 
                         {/* Row 2 - Full Width */}
                         <div className="col-span-4 space-y-1.5">
                             <label className="text-[#00B4A5] font-bold text-[13px] block">
                                 Description
                             </label>
-                            <Textarea className="min-h-[100px] rounded-xl border-gray-200 p-3 text-sm focus-visible:ring-teal-500/30 resize-none shadow-none" />
+                            <Textarea 
+                                value={formData.ip_description}
+                                onChange={(e) => handleInputChange("ip_description", e.target.value)}
+                                placeholder="Enter product description"
+                                className="min-h-[100px] rounded-xl border-gray-200 p-3 text-sm focus-visible:ring-teal-500/30 resize-none shadow-none" 
+                            />
                         </div>
 
                         {/* Row 3 */}
                         <div className="space-y-1.5">
                             <label className="text-[#00B4A5] font-bold text-[13px] block">
-                                Batch
+                                Generic Name
                             </label>
                             <Input
-                                defaultValue="6477"
+                                value={formData.ip_generic_name}
+                                onChange={(e) => handleInputChange("ip_generic_name", e.target.value)}
+                                placeholder="Enter generic name"
                                 className="w-full h-[38px] rounded-lg border-gray-200 text-sm focus-visible:ring-teal-500/30"
                             />
                         </div>
                         <div className="space-y-1.5">
                             <label className="text-[#00B4A5] font-bold text-[13px] block">
-                                Expiry
-                            </label>
-                            <div className="relative">
-                                <Input
-                                    type="text"
-                                    defaultValue="10-12-2024"
-                                    className="w-full h-[38px] rounded-lg border-gray-200 pl-3 pr-10 text-sm focus-visible:ring-teal-500/30"
-                                />
-                                <CalendarIcon className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#00B4A5] pointer-events-none" />
-                            </div>
-                        </div>
-                        <div className="space-y-1.5">
-                            <label className="text-[#00B4A5] font-bold text-[13px] block">
-                                Unit
-                            </label>
-                            <Select defaultValue="tab">
-                                <SelectTrigger className="w-full h-[38px] rounded-lg border-gray-200 text-sm focus:ring-teal-500/30 shadow-none">
-                                    <SelectValue placeholder="Select Unit" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="tab">Tab.</SelectItem>
-                                    <SelectItem value="strip">Strip</SelectItem>
-                                    <SelectItem value="box">Box</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                        <div className="space-y-1.5">
-                            <label className="text-[#00B4A5] font-bold text-[13px] block">
-                                HSN/SAC
-                            </label>
-                            <Select defaultValue="4554">
-                                <SelectTrigger className="w-full h-[38px] rounded-lg border-gray-200 text-sm focus:ring-teal-500/30 shadow-none">
-                                    <SelectValue placeholder="Select HSN" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="4554">4554: 12%</SelectItem>
-                                    <SelectItem value="1234">1234: 18%</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        {/* Row 4 */}
-                        <div className="space-y-1.5">
-                            <label className="text-[#00B4A5] font-bold text-[13px] block">
-                                HSN/SAC
-                            </label>
-                            <Select defaultValue="4554">
-                                <SelectTrigger className="w-full h-[38px] rounded-lg border-gray-200 text-sm focus:ring-teal-500/30 shadow-none">
-                                    <SelectValue placeholder="Select HSN" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="4554">4554: 12%</SelectItem>
-                                    <SelectItem value="1234">1234: 18%</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                        <div className="space-y-1.5">
-                            <label className="text-[#00B4A5] font-bold text-[13px] block">
-                                Pack
-                            </label>
-                            <Select defaultValue="10s">
-                                <SelectTrigger className="w-full h-[38px] rounded-lg border-gray-200 text-sm focus:ring-teal-500/30 shadow-none">
-                                    <SelectValue placeholder="Select Pack" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="10s">10'S</SelectItem>
-                                    <SelectItem value="15s">15'S</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                        <div className="space-y-1.5">
-                            <label className="text-[#00B4A5] font-bold text-[13px] block">
-                                P.Rate
+                                Barcode
                             </label>
                             <Input
-                                defaultValue="100.00"
+                                value={formData.ip_barcode}
+                                onChange={(e) => handleInputChange("ip_barcode", e.target.value)}
+                                placeholder="Enter barcode"
                                 className="w-full h-[38px] rounded-lg border-gray-200 text-sm focus-visible:ring-teal-500/30"
                             />
                         </div>
                         <div className="space-y-1.5">
                             <label className="text-[#00B4A5] font-bold text-[13px] block">
-                                M.R.P.
+                                Unit of Measure
                             </label>
                             <Input
-                                defaultValue="150.00"
+                                value={formData.ip_unit_of_measure}
+                                onChange={(e) => handleInputChange("ip_unit_of_measure", e.target.value)}
+                                placeholder="e.g., tablets, ml, mg"
+                                className="w-full h-[38px] rounded-lg border-gray-200 text-sm focus-visible:ring-teal-500/30"
+                            />
+                        </div>
+                        <div className="space-y-1.5">
+                            <label className="text-[#00B4A5] font-bold text-[13px] block">
+                                HSN Code
+                            </label>
+                            <Input
+                                value={formData.ip_hsn_code}
+                                onChange={(e) => handleInputChange("ip_hsn_code", e.target.value)}
+                                placeholder="Enter HSN code"
+                                className="w-full h-[38px] rounded-lg border-gray-200 text-sm focus-visible:ring-teal-500/30"
+                            />
+                        </div>
+                        <div className="space-y-1.5">
+                            <label className="text-[#00B4A5] font-bold text-[13px] block">
+                                Pack Size
+                            </label>
+                            <Input
+                                value={formData.ip_pack_size}
+                                onChange={(e) => handleInputChange("ip_pack_size", e.target.value)}
+                                placeholder="e.g., 10s, 20s"
+                                className="w-full h-[38px] rounded-lg border-gray-200 text-sm focus-visible:ring-teal-500/30"
+                            />
+                        </div>
+                        <div className="space-y-1.5">
+                            <label className="text-[#00B4A5] font-bold text-[13px] block">
+                                GST %
+                            </label>
+                            <Input
+                                type="number"
+                                value={formData.ip_gst_percent}
+                                onChange={(e) => handleInputChange("ip_gst_percent", parseFloat(e.target.value) || 0)}
+                                placeholder="Enter GST percentage"
+                                className="w-full h-[38px] rounded-lg border-gray-200 text-sm focus-visible:ring-teal-500/30"
+                            />
+                        </div>
+                        <div className="space-y-1.5">
+                            <label className="text-[#00B4A5] font-bold text-[13px] block">
+                                MRP *
+                            </label>
+                            <Input
+                                type="number"
+                                value={formData.ip_mrp}
+                                onChange={(e) => handleInputChange("ip_mrp", parseFloat(e.target.value) || 0)}
+                                placeholder="Enter MRP"
                                 className="w-full h-[38px] rounded-lg border-gray-200 text-sm focus-visible:ring-teal-500/30"
                             />
                         </div>
                     </div>
 
                     <div className="pt-4 pb-4">
-                        <Button className="bg-[#00B4A5] hover:bg-[#00B4A5]/90 text-white h-[40px] px-8 rounded-lg text-sm font-bold flex items-center gap-3 shadow-sm">
+                        <Button 
+                            onClick={handleSubmit}
+                            disabled={isCreatingProduct || isUploadingFile}
+                            className="bg-[#00B4A5] hover:bg-[#00B4A5]/90 text-white h-[40px] px-8 rounded-lg text-sm font-bold flex items-center gap-3 shadow-sm"
+                        >
                             <Send className="h-4 w-4" />
-                            List Product
+                            {isCreatingProduct ? "Creating Product..." : "List Product"}
                         </Button>
                     </div>
                 </div>

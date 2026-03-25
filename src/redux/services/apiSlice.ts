@@ -100,7 +100,7 @@ const axiosBaseQuery =
 const apiSlice = createApi({
   reducerPath: "api",
   baseQuery: axiosBaseQuery(),
-  tagTypes: ["stock","updatedStock", "Orders", "OrderDetails", "Users", "UserDetail", "UserProfiles", "UserOrders"],
+  tagTypes: ["stock","updatedStock", "Orders", "OrderDetails", "Users", "UserDetail", "UserProfiles", "UserOrders", "Products"],
   endpoints: () => ({}),
 })
 

@@ -47,7 +47,7 @@ const Navbar = () => {
   const dispatch = useDispatch();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-  const { data: currentUserData, error, isLoading } = useGetCurrentUserQuery(undefined, {
+  const { data: currentUserData, isLoading } = useGetCurrentUserQuery(undefined, {
     skip: !token
   });
   const currentUser = currentUserData?.user;
@@ -111,7 +111,7 @@ const Navbar = () => {
                 {isLoading ? 'Loading...' : currentUser?.um_username || 'Guest'}
               </span>
               <span className="text-[10px] text-gray-500 font-medium">
-                {isLoading ? '...' : currentUser?.um_role || 'User'}
+                {isLoading ? '...' : currentUser?.um_email || 'User'}
               </span>
             </div>
             <ChevronDown className="h-4 w-4 text-gray-400 ml-1" />

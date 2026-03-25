@@ -3,13 +3,13 @@ import {
   LayoutGrid,
   ShoppingBag,
   PackagePlus,
-  BookOpen,
+  // BookOpen,
   SlidersHorizontal,
   ClipboardList,
-  UserRound,
-  CheckSquare,
-  Ticket,
-  SearchCode,
+  // UserRound,
+  // CheckSquare,
+  // Ticket,
+  // SearchCode,
   FileText,
 } from "lucide-react";
 
@@ -17,14 +17,14 @@ const sidebarItems = [
   { name: "Dashboard", icon: LayoutGrid, path: "/" },
   { name: "Sale", icon: ShoppingBag, path: "/sale" },
   { name: "Purchase", icon: PackagePlus, path: "/purchase" },
-  { name: "Day Book", icon: BookOpen, path: "/day-book" },
+  // { name: "Day Book", icon: BookOpen, path: "/day-book" },
   { name: "Modifications", icon: SlidersHorizontal, path: "/modifications" },
   { name: "Sale Summary", icon: ClipboardList, path: "/sale-summary" },
   { name: "Purchase Summary", icon: ClipboardList, path: "/purchase-summary" },
-  { name: "Ledger Account", icon: UserRound, path: "/ledger-account" },
-  { name: "Status", icon: CheckSquare, path: "/status" },
-  { name: "Bill Tagging", icon: Ticket, path: "/bill-tagging" },
-  { name: "Analysis", icon: SearchCode, path: "/analysis" },
+  // { name: "Ledger Account", icon: UserRound, path: "/ledger-account" },
+  // { name: "Status", icon: CheckSquare, path: "/status" },
+  // { name: "Bill Tagging", icon: Ticket, path: "/bill-tagging" },
+  // { name: "Analysis", icon: SearchCode, path: "/analysis" },
   { name: "Reports", icon: FileText, path: "/reports" },
 ];
 
@@ -56,7 +56,7 @@ const Sidebar = () => {
             key={item.name}
             to={item.path}
             className={({ isActive }) =>
-              `flex items-center px-6 py-3 text-sm font-medium transition-colors relative ${
+              `flex items-center px-6 py-5 text-sm font-medium transition-colors relative ${
                 isActive
                   ? "text-[#00A99D] bg-cyan-50/50"
                   : "text-gray-600 hover:text-[#00A99D] hover:bg-cyan-50/30"
